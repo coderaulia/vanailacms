@@ -5,7 +5,7 @@ export const siteProfile = {
   /** Shown in the admin, and on the site until a logo is uploaded in Settings → Branding. */
   brand: {
     mark: 'V',
-    wordmark: 'Vanilla CMS'
+    wordmark: 'Vanaila CMS'
   },
   /** Used for the header menu only when every link in Settings → Navigation is switched off. */
   primaryPageOrder: ['about', 'services', 'contact'] as const satisfies readonly PageId[],

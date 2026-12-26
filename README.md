@@ -1,4 +1,4 @@
-# Vanilla CMS
+# Vanaila CMS
 
 A company website with its own admin, built with Next.js App Router, TypeScript and Drizzle ORM. Install it, change the sample texts, and it is yours.
 

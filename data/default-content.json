@@ -1,7 +1,7 @@
 {
   "settings": {
     "general": {
-      "siteName": "Vanilla CMS",
+      "siteName": "Vanaila CMS",
       "siteTagline": "A simple website you can edit yourself.",
       "baseUrl": "http://localhost:3000",
       "adminEmail": "admin@example.com",
@@ -161,7 +161,7 @@
     },
     "seo": {
       "titleTemplate": "%page_title% | %site_name%",
-      "defaultMetaDescription": "Vanilla CMS is a website with its own admin: pages, blog, portfolio, pictures and messages in one place, in English and Indonesian.",
+      "defaultMetaDescription": "Vanaila CMS is a website with its own admin: pages, blog, portfolio, pictures and messages in one place, in English and Indonesian.",
       "defaultOgImage": "/og-default.jpg",
       "defaultNoIndex": false
     },
@@ -180,9 +180,9 @@
       "includePortfolio": true,
       "includeLastModified": true
     },
-    "siteName": "Vanilla CMS",
+    "siteName": "Vanaila CMS",
     "baseUrl": "http://localhost:3000",
-    "organizationName": "Vanilla CMS",
+    "organizationName": "Vanaila CMS",
     "organizationLogo": "",
     "defaultOgImage": "/og-default.jpg"
   },
@@ -193,8 +193,8 @@
       "navLabel": "Home",
       "published": true,
       "seo": {
-        "metaTitle": "Vanilla CMS: a simple website you can edit yourself",
-        "metaDescription": "Vanilla CMS is a website with its own admin: pages, blog, portfolio, pictures and messages in one place, in English and Indonesian.",
+        "metaTitle": "Vanaila CMS: a simple website you can edit yourself",
+        "metaDescription": "Vanaila CMS is a website with its own admin: pages, blog, portfolio, pictures and messages in one place, in English and Indonesian.",
         "slug": "",
         "canonical": "",
         "socialImage": "",
@@ -215,7 +215,7 @@
           "badge": "",
           "titlePrimary": "Your website, edited by",
           "titleAccent": "you.",
-          "description": "Vanilla CMS gives you a finished website and the admin to change it. Edit pages, write posts, show your work and read messages, without touching code.",
+          "description": "Vanaila CMS gives you a finished website and the admin to change it. Edit pages, write posts, show your work and read messages, without touching code.",
           "primaryCtaLabel": "See how it works",
           "primaryCtaHref": "/about",
           "primaryCtaStyle": "primary",
@@ -364,8 +364,8 @@
       "navLabel": "About",
       "published": true,
       "seo": {
-        "metaTitle": "About | Vanilla CMS",
-        "metaDescription": "What Vanilla CMS is, what it can do and how to replace this sample text with your own story.",
+        "metaTitle": "About | Vanaila CMS",
+        "metaDescription": "What Vanaila CMS is, what it can do and how to replace this sample text with your own story.",
         "slug": "about",
         "canonical": "",
         "socialImage": "",
@@ -379,7 +379,7 @@
         {
           "id": "about-top",
           "heading": "A small CMS that does the everyday work well",
-          "body": "Vanilla CMS is for teams that want to keep their own website up to date. Use this page to say who you are and what you do.",
+          "body": "Vanaila CMS is for teams that want to keep their own website up to date. Use this page to say who you are and what you do.",
           "ctaLabel": "",
           "ctaHref": "",
           "mediaImage": "",
@@ -445,7 +445,7 @@
       "navLabel": "Services",
       "published": true,
       "seo": {
-        "metaTitle": "Services | Vanilla CMS",
+        "metaTitle": "Services | Vanaila CMS",
         "metaDescription": "Sample services page. List what you offer, and link each service to a page with the details.",
         "slug": "services",
         "canonical": "",
@@ -495,7 +495,7 @@
       "navLabel": "Website design",
       "published": true,
       "seo": {
-        "metaTitle": "Website design | Vanilla CMS",
+        "metaTitle": "Website design | Vanaila CMS",
         "metaDescription": "Sample service page: website design for phones and large screens, with colours and type that match your brand.",
         "slug": "website-design",
         "canonical": "",
@@ -560,7 +560,7 @@
       "navLabel": "Web development",
       "published": true,
       "seo": {
-        "metaTitle": "Web development | Vanilla CMS",
+        "metaTitle": "Web development | Vanaila CMS",
         "metaDescription": "Sample service page: website development with an admin your team can use, a blog, a portfolio and a contact form.",
         "slug": "web-development",
         "canonical": "",
@@ -625,7 +625,7 @@
       "navLabel": "Content and SEO",
       "published": true,
       "seo": {
-        "metaTitle": "Content and SEO | Vanilla CMS",
+        "metaTitle": "Content and SEO | Vanaila CMS",
         "metaDescription": "Sample service page: content and SEO, from the words customers search for to titles, descriptions and new posts.",
         "slug": "content-and-seo",
         "canonical": "",
@@ -690,7 +690,7 @@
       "navLabel": "Contact",
       "published": true,
       "seo": {
-        "metaTitle": "Contact | Vanilla CMS",
+        "metaTitle": "Contact | Vanaila CMS",
         "metaDescription": "Send a message with the contact form. Every message is saved in the admin under Contact Leads.",
         "slug": "contact",
         "canonical": "",
@@ -725,7 +725,7 @@
       "navLabel": "Privacy policy",
       "published": true,
       "seo": {
-        "metaTitle": "Privacy policy | Vanilla CMS",
+        "metaTitle": "Privacy policy | Vanaila CMS",
         "metaDescription": "What this website stores about its visitors, why, for how long, and how to ask for it to be removed.",
         "slug": "privacy-policy",
         "canonical": "",
@@ -818,7 +818,7 @@
       "navLabel": "Terms",
       "published": true,
       "seo": {
-        "metaTitle": "Terms of use | Vanilla CMS",
+        "metaTitle": "Terms of use | Vanaila CMS",
         "metaDescription": "The rules for using this website. Sample text to replace with the terms of your own company.",
         "slug": "terms",
         "canonical": "",
@@ -894,7 +894,7 @@
   "blogPosts": [
     {
       "id": "post-first-hour",
-      "title": "Your first hour with Vanilla CMS",
+      "title": "Your first hour with Vanaila CMS",
       "excerpt": "Five small jobs that turn the sample site into yours.",
       "content": "The site you see after installing is a sample. These five jobs, in this order, make it yours.\n\n## 1. Change the name\n\nOpen **Settings**. Set the site name, the address of your website and the email address people can write to. Upload your logo under **Branding**.\n\n## 2. Rewrite the first sentence\n\nOpen **Pages**, then **Home**. The first block is the top of the page. Say what you do in one line, as you would say it to a neighbour.\n\n## 3. Tidy the menu\n\nThe links at the top and bottom of the site are in **Settings** too. Switch off the ones you do not need yet.\n\n## 4. Remove the samples\n\nDelete the sample posts and projects, or change them into your own. Nobody should read a case study that never happened.\n\n## 5. Send yourself a message\n\nFill in the contact form and look for it under **Contact Leads**. If it is there, your customers can reach you.",
       "author": "Editorial team",
@@ -908,7 +908,7 @@
       "publishedAt": "2026-12-22T08:00:00.000Z",
       "updatedAt": "2026-12-22T08:00:00.000Z",
       "seo": {
-        "metaTitle": "Your first hour with Vanilla CMS",
+        "metaTitle": "Your first hour with Vanaila CMS",
         "metaDescription": "Set the name, rewrite the first sentence, tidy the menu, remove the samples and test the contact form.",
         "slug": "your-first-hour",
         "canonical": "",
@@ -1004,7 +1004,7 @@
       "publishedAt": "2026-12-26T08:00:00.000Z",
       "updatedAt": "2026-12-26T08:00:00.000Z",
       "seo": {
-        "metaTitle": "Sample project: a bakery website | Vanilla CMS",
+        "metaTitle": "Sample project: a bakery website | Vanaila CMS",
         "metaDescription": "A made-up project that shows how a case study looks: a small site with the menu, opening hours and orders by message.",
         "slug": "sample-bakery",
         "canonical": "",
@@ -1042,7 +1042,7 @@
       "publishedAt": "2026-12-26T08:00:00.000Z",
       "updatedAt": "2026-12-26T08:00:00.000Z",
       "seo": {
-        "metaTitle": "Sample project: a clinic with online booking | Vanilla CMS",
+        "metaTitle": "Sample project: a clinic with online booking | Vanaila CMS",
         "metaDescription": "A made-up project: patients choose a doctor and a time, and the desk sees every visit in one list.",
         "slug": "sample-clinic",
         "canonical": "",
@@ -1080,7 +1080,7 @@
       "publishedAt": "2026-12-26T08:00:00.000Z",
       "updatedAt": "2026-12-26T08:00:00.000Z",
       "seo": {
-        "metaTitle": "Sample project: a library that people find | Vanilla CMS",
+        "metaTitle": "Sample project: a library that people find | Vanaila CMS",
         "metaDescription": "A made-up project: clearer pages and new titles for a local library that hardly showed up in search.",
         "slug": "sample-library",
         "canonical": "",
@@ -1236,7 +1236,7 @@
       "id": "media-share",
       "title": "Default share picture",
       "url": "/og-default.jpg",
-      "altText": "Vanilla CMS",
+      "altText": "Vanaila CMS",
       "mimeType": "image/jpeg",
       "width": 1200,
       "height": 630,

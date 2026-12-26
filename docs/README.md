@@ -1,6 +1,6 @@
 # Documentation Index
 
-This folder holds the detailed operating docs for Vanilla CMS. Keep the root `README.md` production-focused and move implementation details here.
+This folder holds the detailed operating docs for Vanaila CMS. Keep the root `README.md` production-focused and move implementation details here.
 
 ## Current Operating Docs
 
