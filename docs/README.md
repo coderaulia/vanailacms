@@ -4,6 +4,7 @@ This folder holds the detailed operating docs for Vanilla CMS. Keep the root `RE
 
 ## Current Operating Docs
 
+- [Start a new client site](./new-client.md) - from copying this repo to a live website.
 - [Admin usage guide](./admin-usage.md) - admin modules, publishing workflows, media library, analytics, audit, and team management.
 - [Deployment handoff](./deployment-handoff.md) - production environment variables, build checks, database/media cutover, and handoff checklist.
 - [Technical reference](./technical-reference.md) - architecture, content model, API notes, SEO behavior, and important commands.

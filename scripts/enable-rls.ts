@@ -22,30 +22,9 @@ import '../src/services/loadLocalEnv';
 import { sql } from 'drizzle-orm';
 import { getDb } from '@/db/client';
 
-const TABLES = [
-  'admin_audit_logs',
-  'admin_login_lockouts',
-  'admin_sessions',
-  'admin_users',
-  'analytics_events',
-  'blog_posts',
-  'categories',
-  'cms_content_revisions',
-  'comments',
-  'contact_submissions',
-  'media_assets',
-  'notifications',
-  'page_404_log',
-  'pages',
-  'portfolio_project_tags',
-  'portfolio_projects',
-  'portfolio_tags',
-  'post_categories',
-  'redirects',
-  'request_rate_limits',
-  'site_settings',
-  'user_dashboard_preferences',
-];
+import { cmsTableNames } from './cmsTables';
+
+const TABLES = cmsTableNames;
 
 function isApplyMode() {
   return process.argv.includes('--apply');

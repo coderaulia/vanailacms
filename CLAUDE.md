@@ -22,7 +22,8 @@ npm run db:generate   # Generate migration from schema changes
 npm run db:migrate    # Apply migrations
 npm run db:push       # Push schema directly (dev, no migration file)
 npm run db:studio     # Drizzle Studio UI
-npm run db:reseed     # Full reset: purge + migrate + seed
+npm run db:reseed     # Deletes everything, then migrate + seed
+npm run db:enable-rls # Supabase: close its public API to the CMS tables
 npm run db:seed:file  # Fill the database with data/content.json or the sample content
 
 # Media

@@ -6,6 +6,7 @@ import { getDefaultContent } from '../src/features/cms/defaultContent';
 import type { CmsContent } from '../src/features/cms/types';
 import { replaceAllCmsContent } from '../src/features/cms/dbStore';
 import { mergeWithDefaults } from '../src/features/cms/storeShared';
+import { env } from '../src/services/env';
 
 async function readSeedContent() {
   const candidates = [
@@ -34,6 +35,12 @@ async function readSeedContent() {
 async function main() {
   const { content, source } = await readSeedContent();
 
+  // Content written on this computer still has the local address.
+  if (/\/\/(localhost|127\.0\.0\.1)/.test(content.settings.baseUrl)) {
+    content.settings.baseUrl = env.siteUrl;
+    content.settings.general.baseUrl = env.siteUrl;
+  }
+
   await replaceAllCmsContent(content);
 
   console.log(
@@ -45,7 +52,9 @@ async function main() {
   );
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+main()
+  .then(() => process.exit(0))
+  .catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });

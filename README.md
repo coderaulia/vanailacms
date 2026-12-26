@@ -62,6 +62,10 @@ Open:
 
 File mode works when `DATABASE_URL` is not set. Use it for local exploration only; production should use database mode.
 
+## New Client
+
+Follow [Start a new client site](./docs/new-client.md): copy the repo, make it the client's, create a database and put it online.
+
 ## Make It Yours
 
 | What | Where |
@@ -157,6 +161,7 @@ npm run db:seed:file
 ## Documentation
 
 - [Docs index](./docs/README.md)
+- [Start a new client site](./docs/new-client.md)
 - [Deployment handoff](./docs/deployment-handoff.md)
 - [Admin usage guide](./docs/admin-usage.md)
 - [Technical reference](./docs/technical-reference.md)

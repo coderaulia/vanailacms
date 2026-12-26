@@ -26,7 +26,7 @@
     "db:reseed": "npm run db:reset -- --force && npm run db:migrate && npm run db:seed:file",
     "media:migrate:supabase": "tsx scripts/migrate-media-to-supabase.ts",
     "media:migrate:supabase:dry": "tsx scripts/migrate-media-to-supabase.ts --dry-run",
-    "db:enable-rls": "tsx scripts/enable-rls.ts",
+    "db:enable-rls": "tsx scripts/enable-rls.ts --apply",
     "db:enable-rls:dry": "tsx scripts/enable-rls.ts"
   },
   "dependencies": {

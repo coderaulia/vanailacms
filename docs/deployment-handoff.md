@@ -78,7 +78,7 @@ Recommended order:
 1. Set database env vars.
 2. Set cloud media storage env vars (R2 or Supabase) — do not rely on local disk in production.
 3. Run `npm run db:migrate` against the target database.
-4. Seed content if needed with `npm run db:seed:file`.
+4. Seed content if needed with `npm run db:seed:file`. On Supabase, also run `npm run db:enable-rls`.
 5. If migrating existing local media to Supabase: `npm run media:migrate:supabase:dry`, then `npm run media:migrate:supabase`.
 
 Media storage provider priority at runtime: **R2 → Supabase → local disk**.

@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { env } from '@/services/env';
+
 import type { CmsContent } from './types';
 
 /**
@@ -24,5 +26,8 @@ export function getDefaultContent(): CmsContent {
   const filePath = join(process.cwd(), 'data', 'default-content.json');
   const raw = readFileSync(filePath, 'utf-8');
   cached = JSON.parse(raw) as CmsContent;
+  // A new site starts with the address it runs on.
+  cached.settings.baseUrl = env.siteUrl;
+  cached.settings.general.baseUrl = env.siteUrl;
   return cached;
 }

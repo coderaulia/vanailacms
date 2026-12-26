@@ -21,7 +21,7 @@ Run the CMS with:
 ## Supabase Connection Strategy
 
 Recommended split:
-- `DATABASE_URL`: pooled runtime connection, typically the Supabase session pooler
+- `DATABASE_URL`: pooled runtime connection, the Supabase session pooler on a normal server
 - `DATABASE_URL_MIGRATION`: direct connection if reachable from your machine or deployment runner
 
 Important:
@@ -101,7 +101,7 @@ npm run media:migrate:supabase
 
 1. Set local database and storage env vars.
 2. Run `npm run db:migrate`.
-3. Run `npm run db:seed:file` if you need initial content.
+3. Run `npm run db:seed:file` for the sample content, then `npm run db:enable-rls` to close Supabase's public API to these tables.
 4. Run `npm run media:migrate:supabase:dry`.
 5. Run `npm run media:migrate:supabase`.
 6. Run `npm run check`.
