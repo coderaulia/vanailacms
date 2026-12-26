@@ -75,6 +75,8 @@ npm run db:enable-rls   # Supabase only
 
 The first command creates the tables, the second fills in the sample content with the address from `NEXT_PUBLIC_SITE_URL`. The third closes Supabase's public API to these tables; without it, anyone with the public key could read messages and accounts.
 
+The sample content comes from `data/default-content.json`. If you ran the site without a database before, your local copy in `data/content.json` is used instead, with the changes you made there. Delete that file to start from the samples again.
+
 `db:seed:file` replaces all content. Run it only once, before the client starts editing.
 
 ## 6. Put It Online
