@@ -1,0 +1,1250 @@
+{
+  "settings": {
+    "general": {
+      "siteName": "Vanilla CMS",
+      "siteTagline": "A simple website you can edit yourself.",
+      "baseUrl": "http://localhost:3000",
+      "adminEmail": "admin@example.com",
+      "timezone": "UTC",
+      "language": "en-US",
+      "dateFormat": "MMMM d, yyyy",
+      "timeFormat": "HH:mm",
+      "weekStartsOn": 1
+    },
+    "navigation": {
+      "headerLinks": [
+        {
+          "id": "nav-about",
+          "label": "About",
+          "href": "/about",
+          "enabled": true
+        },
+        {
+          "id": "nav-services",
+          "label": "Services",
+          "href": "/services",
+          "enabled": true
+        },
+        {
+          "id": "nav-portfolio",
+          "label": "Portfolio",
+          "href": "/portfolio",
+          "enabled": true
+        },
+        {
+          "id": "nav-blog",
+          "label": "Blog",
+          "href": "/blog",
+          "enabled": true
+        }
+      ],
+      "headerCtaLabel": "Contact us",
+      "headerCtaHref": "/contact",
+      "footerNavigatorLinks": [
+        {
+          "id": "footer-about",
+          "label": "About",
+          "href": "/about",
+          "enabled": true
+        },
+        {
+          "id": "footer-portfolio",
+          "label": "Portfolio",
+          "href": "/portfolio",
+          "enabled": true
+        },
+        {
+          "id": "footer-blog",
+          "label": "Blog",
+          "href": "/blog",
+          "enabled": true
+        },
+        {
+          "id": "footer-contact",
+          "label": "Contact",
+          "href": "/contact",
+          "enabled": true
+        }
+      ],
+      "footerServiceLinks": [
+        {
+          "id": "footer-design",
+          "label": "Website design",
+          "href": "/website-design",
+          "enabled": true
+        },
+        {
+          "id": "footer-development",
+          "label": "Web development",
+          "href": "/web-development",
+          "enabled": true
+        },
+        {
+          "id": "footer-content",
+          "label": "Content and SEO",
+          "href": "/content-and-seo",
+          "enabled": true
+        }
+      ]
+    },
+    "contact": {
+      "companyName": "",
+      "addressLine1": "",
+      "addressLine2": "",
+      "globalReachLabel": "",
+      "globalReachText": "",
+      "emailLabel": "Email",
+      "emailValue": "hello@example.com",
+      "emailHref": "mailto:hello@example.com",
+      "whatsappLabel": "WhatsApp",
+      "whatsappValue": "",
+      "whatsappHref": "",
+      "instagramLabel": "Instagram",
+      "instagramValue": "",
+      "instagramHref": ""
+    },
+    "social": {
+      "chatHref": "",
+      "instagramHref": "",
+      "websiteHref": "",
+      "emailHref": ""
+    },
+    "branding": {
+      "headerLogo": "",
+      "footerLogo": "",
+      "siteIcon": "",
+      "footerTagline": "A simple website you can edit yourself.",
+      "footerBadgePrimary": "",
+      "footerBadgeSecondary": "",
+      "copyrightText": ""
+    },
+    "writing": {
+      "defaultPostCategory": "general",
+      "defaultPostFormat": "standard",
+      "defaultPostStatus": "draft",
+      "defaultPostAuthor": "Editorial team",
+      "convertEmoticons": true,
+      "requireReviewBeforePublish": false,
+      "pingServices": []
+    },
+    "reading": {
+      "homepageDisplay": "static_page",
+      "homepagePageId": "home",
+      "postsPageId": "",
+      "postsPerPage": 9,
+      "feedItems": 10,
+      "feedSummary": "excerpt",
+      "discourageSearchEngines": false
+    },
+    "discussion": {
+      "commentsEnabled": false,
+      "commentRegistrationRequired": false,
+      "closeCommentsAfterDays": 30,
+      "threadedCommentsEnabled": true,
+      "threadDepth": 3,
+      "requireCommentApproval": true,
+      "notifyOnComment": true
+    },
+    "media": {
+      "uploadOrganizeByMonth": true,
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 300,
+      "mediumMaxWidth": 768,
+      "mediumMaxHeight": 768,
+      "largeMaxWidth": 1600,
+      "largeMaxHeight": 1600
+    },
+    "permalinks": {
+      "postPermalinkStructure": "/blog/%postname%",
+      "categoryBase": "category",
+      "tagBase": "tag"
+    },
+    "seo": {
+      "titleTemplate": "%page_title% | %site_name%",
+      "defaultMetaDescription": "Vanilla CMS is a website with its own admin: pages, blog, portfolio, pictures and messages in one place, in English and Indonesian.",
+      "defaultOgImage": "/og-default.jpg",
+      "defaultNoIndex": false
+    },
+    "tracking": {
+      "googleAdsId": "",
+      "googleAdsWhatsappLabel": "",
+      "googleAdsFormLabel": "",
+      "googleAnalyticsId": "",
+      "googleSiteVerification": "",
+      "bingSiteVerification": ""
+    },
+    "sitemap": {
+      "enabled": true,
+      "includePages": true,
+      "includePosts": true,
+      "includePortfolio": true,
+      "includeLastModified": true
+    },
+    "siteName": "Vanilla CMS",
+    "baseUrl": "http://localhost:3000",
+    "organizationName": "Vanilla CMS",
+    "organizationLogo": "",
+    "defaultOgImage": "/og-default.jpg"
+  },
+  "pages": {
+    "home": {
+      "id": "home",
+      "title": "Home",
+      "navLabel": "Home",
+      "published": true,
+      "seo": {
+        "metaTitle": "Vanilla CMS: a simple website you can edit yourself",
+        "metaDescription": "Vanilla CMS is a website with its own admin: pages, blog, portfolio, pictures and messages in one place, in English and Indonesian.",
+        "slug": "",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "cms",
+          "website",
+          "next.js"
+        ]
+      },
+      "sections": [],
+      "homeBlocks": [
+        {
+          "id": "home-hero",
+          "type": "hero",
+          "enabled": true,
+          "theme": "soft",
+          "badge": "",
+          "titlePrimary": "Your website, edited by",
+          "titleAccent": "you.",
+          "description": "Vanilla CMS gives you a finished website and the admin to change it. Edit pages, write posts, show your work and read messages, without touching code.",
+          "primaryCtaLabel": "See how it works",
+          "primaryCtaHref": "/about",
+          "primaryCtaStyle": "primary",
+          "secondaryCtaLabel": "Read the blog",
+          "secondaryCtaHref": "/blog",
+          "secondaryCtaStyle": "secondary",
+          "mediaImage": "",
+          "mediaAlt": ""
+        },
+        {
+          "id": "home-names",
+          "type": "logo_cloud",
+          "enabled": true,
+          "theme": "light",
+          "heading": "Built with tools developers already know",
+          "logos": [
+            {
+              "id": "tool-1",
+              "name": "Next.js"
+            },
+            {
+              "id": "tool-2",
+              "name": "React"
+            },
+            {
+              "id": "tool-3",
+              "name": "TypeScript"
+            },
+            {
+              "id": "tool-4",
+              "name": "PostgreSQL"
+            },
+            {
+              "id": "tool-5",
+              "name": "Drizzle ORM"
+            }
+          ],
+          "primaryCtaLabel": "",
+          "primaryCtaHref": "",
+          "secondaryCtaLabel": "",
+          "secondaryCtaHref": ""
+        },
+        {
+          "id": "home-why",
+          "type": "why_split",
+          "enabled": true,
+          "theme": "light",
+          "heading": "Everything on this page can be changed in the admin.",
+          "description": "The home page is made of blocks. Move them, switch them off or add new ones, then save.",
+          "bullets": [
+            {
+              "id": "why-1",
+              "title": "Look before you publish",
+              "text": "Open a preview of any draft, or choose the day it goes live."
+            },
+            {
+              "id": "why-2",
+              "title": "Go back when something breaks",
+              "text": "Pages, posts, projects and settings keep their earlier versions, so you can restore one."
+            },
+            {
+              "id": "why-3",
+              "title": "Share the work",
+              "text": "Give each person their own login, as admin, editor or analyst."
+            }
+          ],
+          "mediaImage": "/samples/blocks.jpg",
+          "mediaAlt": "Three page blocks stacked on top of each other, one being moved"
+        },
+        {
+          "id": "home-features",
+          "type": "solutions_grid",
+          "enabled": true,
+          "theme": "soft",
+          "heading": "What is included",
+          "subheading": "The parts most company websites need, ready from the first day.",
+          "items": [
+            {
+              "id": "feature-1",
+              "icon": "description",
+              "title": "Pages",
+              "text": "Home, about, services, contact and legal pages, each with its own sections.",
+              "ctaLabel": "See the about page",
+              "ctaHref": "/about"
+            },
+            {
+              "id": "feature-2",
+              "icon": "draw",
+              "title": "Blog",
+              "text": "Posts with topics, search, related reading and an RSS feed.",
+              "ctaLabel": "Open the blog",
+              "ctaHref": "/blog"
+            },
+            {
+              "id": "feature-3",
+              "icon": "images",
+              "title": "Portfolio",
+              "text": "Case studies with pictures, facts and links to the matching service.",
+              "ctaLabel": "See the sample projects",
+              "ctaHref": "/portfolio"
+            },
+            {
+              "id": "feature-4",
+              "icon": "email",
+              "title": "Messages",
+              "text": "The contact form saves each message in the admin, so none gets lost.",
+              "ctaLabel": "Try the contact page",
+              "ctaHref": "/contact"
+            },
+            {
+              "id": "feature-5",
+              "icon": "search",
+              "title": "Search engines",
+              "text": "Titles, descriptions, share pictures and a sitemap, set per page.",
+              "ctaLabel": "",
+              "ctaHref": ""
+            },
+            {
+              "id": "feature-6",
+              "icon": "language",
+              "title": "Two languages",
+              "text": "English and Indonesian, each at its own address.",
+              "ctaLabel": "",
+              "ctaHref": ""
+            }
+          ]
+        },
+        {
+          "id": "home-closing",
+          "type": "primary_cta",
+          "enabled": true,
+          "theme": "dark",
+          "heading": "Make it yours,",
+          "accentText": "one page at a time.",
+          "description": "Sign in at /admin, open Pages and change the first sentence.",
+          "ctaLabel": "Contact us",
+          "ctaHref": "/contact",
+          "ctaStyle": "primary"
+        }
+      ],
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    "about": {
+      "id": "about",
+      "title": "About",
+      "navLabel": "About",
+      "published": true,
+      "seo": {
+        "metaTitle": "About | Vanilla CMS",
+        "metaDescription": "What Vanilla CMS is, what it can do and how to replace this sample text with your own story.",
+        "slug": "about",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "about",
+          "cms"
+        ]
+      },
+      "sections": [
+        {
+          "id": "about-top",
+          "heading": "A small CMS that does the everyday work well",
+          "body": "Vanilla CMS is for teams that want to keep their own website up to date. Use this page to say who you are and what you do.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "about-idea",
+          "heading": "One place for the whole site",
+          "body": "Pages, posts, projects, pictures and messages all live in the same admin. You sign in once and find everything in the menu on the left.\n\nNothing here needs a plugin.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "/samples/one-place.jpg",
+          "mediaAlt": "A window with a menu and four tiles for pages, posts, pictures and messages",
+          "layout": "split",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "about-people",
+          "heading": "Introduce your team",
+          "body": "This section is sample text. Good things to put here:\n\n- who started the business, and why\n- who a visitor will talk to\n- where you work, and for whom",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "about-edit",
+          "heading": "How to change this page",
+          "body": "1. Sign in at `/admin`.\n2. Open **Pages**, then **About**.\n3. Change the text or add a section, then press **Save page**.",
+          "ctaLabel": "Contact us",
+          "ctaHref": "/contact",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        }
+      ],
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    "services": {
+      "id": "services",
+      "title": "Services",
+      "navLabel": "Services",
+      "published": true,
+      "seo": {
+        "metaTitle": "Services | Vanilla CMS",
+        "metaDescription": "Sample services page. List what you offer, and link each service to a page with the details.",
+        "slug": "services",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "services"
+        ]
+      },
+      "sections": [
+        {
+          "id": "services-top",
+          "heading": "Services",
+          "body": "Three sample services. Each card below opens a page of its own, which you can rewrite in the admin.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "services-how",
+          "heading": "How we work together",
+          "body": "1. **Tell us what you need.** A few sentences are enough.\n2. **Get a plan.** You see the steps, the price and the dates before we start.\n3. **Watch it grow.** You check a working version along the way.\n4. **Take over.** You get the login and a short lesson.",
+          "ctaLabel": "Ask a question",
+          "ctaHref": "/contact",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        }
+      ],
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    "service-website-design": {
+      "id": "service-website-design",
+      "title": "Website design",
+      "navLabel": "Website design",
+      "published": true,
+      "seo": {
+        "metaTitle": "Website design | Vanilla CMS",
+        "metaDescription": "Sample service page: website design for phones and large screens, with colours and type that match your brand.",
+        "slug": "website-design",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "website design"
+        ]
+      },
+      "sections": [
+        {
+          "id": "service-website-design-top",
+          "heading": "Website design",
+          "body": "A clear design for your site, on phones and on large screens.",
+          "ctaLabel": "Contact us",
+          "ctaHref": "/contact?topic=Website+design",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "design-get",
+          "heading": "What you get",
+          "body": "- A design for each kind of page\n- Colours, type and buttons that match your brand\n- Texts placed where visitors look for them",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "design-fit",
+          "heading": "When it fits",
+          "body": "Your business has changed and the site still shows the old one, or visitors keep asking for things that are already on it.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        }
+      ],
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    "service-web-development": {
+      "id": "service-web-development",
+      "title": "Web development",
+      "navLabel": "Web development",
+      "published": true,
+      "seo": {
+        "metaTitle": "Web development | Vanilla CMS",
+        "metaDescription": "Sample service page: website development with an admin your team can use, a blog, a portfolio and a contact form.",
+        "slug": "web-development",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "web development"
+        ]
+      },
+      "sections": [
+        {
+          "id": "service-web-development-top",
+          "heading": "Web development",
+          "body": "A fast website with an admin your team can use on its own.",
+          "ctaLabel": "Contact us",
+          "ctaHref": "/contact?topic=Web+development",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "development-get",
+          "heading": "What you get",
+          "body": "- Pages, blog and portfolio you can edit\n- A contact form that keeps every message\n- Hosting and domain set up with you",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "development-fit",
+          "heading": "When it fits",
+          "body": "You want to change a price or add a post today, without waiting for a developer.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        }
+      ],
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    "service-content-seo": {
+      "id": "service-content-seo",
+      "title": "Content and SEO",
+      "navLabel": "Content and SEO",
+      "published": true,
+      "seo": {
+        "metaTitle": "Content and SEO | Vanilla CMS",
+        "metaDescription": "Sample service page: content and SEO, from the words customers search for to titles, descriptions and new posts.",
+        "slug": "content-and-seo",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "content and seo"
+        ]
+      },
+      "sections": [
+        {
+          "id": "service-content-seo-top",
+          "heading": "Content and SEO",
+          "body": "Pages people can find, with words they understand.",
+          "ctaLabel": "Contact us",
+          "ctaHref": "/contact?topic=Content+and+SEO",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "content-get",
+          "heading": "What you get",
+          "body": "- A list of what your customers search for\n- Rewritten titles and descriptions\n- A plan for the next ten posts",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "content-fit",
+          "heading": "When it fits",
+          "body": "Your site is finished, but few people reach it through a search engine.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        }
+      ],
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    "contact": {
+      "id": "contact",
+      "title": "Contact",
+      "navLabel": "Contact",
+      "published": true,
+      "seo": {
+        "metaTitle": "Contact | Vanilla CMS",
+        "metaDescription": "Send a message with the contact form. Every message is saved in the admin under Contact Leads.",
+        "slug": "contact",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "contact"
+        ]
+      },
+      "sections": [
+        {
+          "id": "contact-top",
+          "heading": "Contact us",
+          "body": "Tell us what you are working on. We read every message.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        }
+      ],
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    "privacy-policy": {
+      "id": "privacy-policy",
+      "title": "Privacy policy",
+      "navLabel": "Privacy policy",
+      "published": true,
+      "seo": {
+        "metaTitle": "Privacy policy | Vanilla CMS",
+        "metaDescription": "What this website stores about its visitors, why, for how long, and how to ask for it to be removed.",
+        "slug": "privacy-policy",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": []
+      },
+      "sections": [
+        {
+          "id": "privacy-top",
+          "heading": "Privacy policy",
+          "body": "Sample text. It describes what this software stores by itself. Add your company details and have it checked before you publish your site.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "privacy-send",
+          "heading": "What you send us",
+          "body": "When you use the contact form, we store your name, email address, company, topic and message. We use them to answer you.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "privacy-visits",
+          "heading": "What we count",
+          "body": "We count page visits ourselves: the page, the website you came from, campaign tags in the address, and a random number kept in your browser. That number does not say who you are.\n\nYour IP address is used for a short time to stop abuse, such as many messages in a row.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "privacy-cookies",
+          "heading": "Cookies",
+          "body": "We set one cookie that protects the forms, and one that remembers your language. People who sign in to the admin get a login cookie.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "privacy-rights",
+          "heading": "Your choices",
+          "body": "You can ask us to show, correct or remove what we store about you. Write to us through the [contact page](/contact).",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        }
+      ],
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    "terms": {
+      "id": "terms",
+      "title": "Terms of use",
+      "navLabel": "Terms",
+      "published": true,
+      "seo": {
+        "metaTitle": "Terms of use | Vanilla CMS",
+        "metaDescription": "The rules for using this website. Sample text to replace with the terms of your own company.",
+        "slug": "terms",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": []
+      },
+      "sections": [
+        {
+          "id": "terms-top",
+          "heading": "Terms of use",
+          "body": "Sample text. Replace it with the terms of your own company and have them checked.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "terms-use",
+          "heading": "Using this website",
+          "body": "You may read and share the pages of this website. Please do not copy them as your own, or try to break into the site.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "terms-content",
+          "heading": "What we publish",
+          "body": "We keep the information here up to date as well as we can, but it can contain mistakes. An agreement about work or prices only counts when both sides have confirmed it in writing.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        },
+        {
+          "id": "terms-links",
+          "heading": "Links to other websites",
+          "body": "Some links lead to websites of others. They are responsible for what is on them.",
+          "ctaLabel": "",
+          "ctaHref": "",
+          "mediaImage": "",
+          "mediaAlt": "",
+          "layout": "stacked",
+          "theme": {
+            "background": "",
+            "text": "",
+            "accent": ""
+          }
+        }
+      ],
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    }
+  },
+  "blogPosts": [
+    {
+      "id": "post-first-hour",
+      "title": "Your first hour with Vanilla CMS",
+      "excerpt": "Five small jobs that turn the sample site into yours.",
+      "content": "The site you see after installing is a sample. These five jobs, in this order, make it yours.\n\n## 1. Change the name\n\nOpen **Settings**. Set the site name, the address of your website and the email address people can write to. Upload your logo under **Branding**.\n\n## 2. Rewrite the first sentence\n\nOpen **Pages**, then **Home**. The first block is the top of the page. Say what you do in one line, as you would say it to a neighbour.\n\n## 3. Tidy the menu\n\nThe links at the top and bottom of the site are in **Settings** too. Switch off the ones you do not need yet.\n\n## 4. Remove the samples\n\nDelete the sample posts and projects, or change them into your own. Nobody should read a case study that never happened.\n\n## 5. Send yourself a message\n\nFill in the contact form and look for it under **Contact Leads**. If it is there, your customers can reach you.",
+      "author": "Editorial team",
+      "categoryId": "category-guides",
+      "tags": [
+        "Guide",
+        "CMS"
+      ],
+      "coverImage": "/samples/first-hour.jpg",
+      "status": "published",
+      "publishedAt": "2026-12-22T08:00:00.000Z",
+      "updatedAt": "2026-12-22T08:00:00.000Z",
+      "seo": {
+        "metaTitle": "Your first hour with Vanilla CMS",
+        "metaDescription": "Set the name, rewrite the first sentence, tidy the menu, remove the samples and test the contact form.",
+        "slug": "your-first-hour",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "Guide",
+          "CMS"
+        ]
+      }
+    },
+    {
+      "id": "post-service-page",
+      "title": "How to write a service page people finish",
+      "excerpt": "Say what it is, who it is for and what happens next. Leave out the rest.",
+      "content": "Most service pages start with the company. Visitors start with their problem. Turn it around.\n\n## Start with the result\n\nThe heading names the service. The sentence below it says what the customer has at the end.\n\n## Say who it is for\n\nTwo lines about when the service fits save both of you a phone call. Say when it does not fit, too.\n\n## List what is included\n\nUse a short list of things the customer receives. If a line could be on any website, remove it.\n\n## End with one next step\n\nOne button is enough. Tell people what happens after they press it, and how long an answer takes.",
+      "author": "Editorial team",
+      "categoryId": "category-writing",
+      "tags": [
+        "Writing",
+        "SEO"
+      ],
+      "coverImage": "/samples/service-page.jpg",
+      "status": "published",
+      "publishedAt": "2026-12-15T08:00:00.000Z",
+      "updatedAt": "2026-12-15T08:00:00.000Z",
+      "seo": {
+        "metaTitle": "How to write a service page people finish",
+        "metaDescription": "A simple order for a service page: the result, who it is for, what is included and one clear next step.",
+        "slug": "write-a-service-page",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "Writing",
+          "SEO"
+        ]
+      }
+    },
+    {
+      "id": "post-launch-list",
+      "title": "A short list to check before you go live",
+      "excerpt": "Eight things to look at on the last day, so launch day stays quiet.",
+      "content": "Print this list, or copy it into your own notes.\n\n## The pages\n\n- Every page has its own title and description.\n- Every picture has a text that says what it shows.\n- The link checker in the admin shows no broken links.\n\n## The settings\n\n- The website address in **Settings** starts with `https://` and is your real one.\n- Search engines are allowed to show the site.\n\n## The safety\n\n- You have changed the first admin password.\n- Uploaded pictures go to cloud storage, not to the server.\n- You have downloaded one backup from **Data & Backup**.",
+      "author": "Editorial team",
+      "categoryId": "category-guides",
+      "tags": [
+        "Guide",
+        "SEO"
+      ],
+      "coverImage": "/samples/launch-list.jpg",
+      "status": "published",
+      "publishedAt": "2026-12-08T08:00:00.000Z",
+      "updatedAt": "2026-12-08T08:00:00.000Z",
+      "seo": {
+        "metaTitle": "A short list to check before you go live",
+        "metaDescription": "Check titles, pictures, links, the site address, indexing, passwords, storage and a backup before launch.",
+        "slug": "before-you-go-live",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "Guide",
+          "SEO"
+        ]
+      }
+    }
+  ],
+  "portfolioProjects": [
+    {
+      "id": "project-bakery",
+      "title": "Sample project: a bakery website",
+      "summary": "A made-up project that shows how a case study looks: a small site with the menu, opening hours and orders by message.",
+      "challenge": "People called every day to ask what was in the shop and until what time it was open.",
+      "solution": "One page with today's bread, the opening hours and a button to order. The owner changes the list from a phone.",
+      "outcome": "Sample outcome. Write here what changed for the client, with a number you can prove.",
+      "clientName": "Example client",
+      "serviceType": "Website design",
+      "industry": "Food",
+      "projectUrl": "",
+      "relatedServicePageIds": [
+        "service-website-design"
+      ],
+      "coverImage": "/samples/bakery.jpg",
+      "gallery": [],
+      "tags": [
+        "Website",
+        "Small business"
+      ],
+      "featured": true,
+      "status": "published",
+      "sortOrder": 1,
+      "publishedAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z",
+      "seo": {
+        "metaTitle": "Sample project: a bakery website | Vanilla CMS",
+        "metaDescription": "A made-up project that shows how a case study looks: a small site with the menu, opening hours and orders by message.",
+        "slug": "sample-bakery",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "Website",
+          "Small business"
+        ]
+      }
+    },
+    {
+      "id": "project-clinic",
+      "title": "Sample project: a clinic with online booking",
+      "summary": "A made-up project: patients choose a doctor and a time, and the desk sees every visit in one list.",
+      "challenge": "The desk wrote appointments in a book, so two people sometimes got the same time.",
+      "solution": "A booking page that shows only free times, and an admin list for the desk.",
+      "outcome": "Sample outcome. Write here what changed for the client, with a number you can prove.",
+      "clientName": "Example client",
+      "serviceType": "Web development",
+      "industry": "Health",
+      "projectUrl": "",
+      "relatedServicePageIds": [
+        "service-web-development"
+      ],
+      "coverImage": "/samples/clinic.jpg",
+      "gallery": [],
+      "tags": [
+        "Web app",
+        "Booking"
+      ],
+      "featured": false,
+      "status": "published",
+      "sortOrder": 2,
+      "publishedAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z",
+      "seo": {
+        "metaTitle": "Sample project: a clinic with online booking | Vanilla CMS",
+        "metaDescription": "A made-up project: patients choose a doctor and a time, and the desk sees every visit in one list.",
+        "slug": "sample-clinic",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "Web app",
+          "Booking"
+        ]
+      }
+    },
+    {
+      "id": "project-library",
+      "title": "Sample project: a library that people find",
+      "summary": "A made-up project: clearer pages and new titles for a local library that hardly showed up in search.",
+      "challenge": "The site used the names of departments. Visitors searched for \"study room\" and \"children's books\".",
+      "solution": "Pages named after what visitors search for, and a monthly post about new books.",
+      "outcome": "Sample outcome. Write here what changed for the client, with a number you can prove.",
+      "clientName": "Example client",
+      "serviceType": "Content and SEO",
+      "industry": "Education",
+      "projectUrl": "",
+      "relatedServicePageIds": [
+        "service-content-seo"
+      ],
+      "coverImage": "/samples/library.jpg",
+      "gallery": [],
+      "tags": [
+        "Website",
+        "SEO"
+      ],
+      "featured": false,
+      "status": "published",
+      "sortOrder": 3,
+      "publishedAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z",
+      "seo": {
+        "metaTitle": "Sample project: a library that people find | Vanilla CMS",
+        "metaDescription": "A made-up project: clearer pages and new titles for a local library that hardly showed up in search.",
+        "slug": "sample-library",
+        "canonical": "",
+        "socialImage": "",
+        "noIndex": false,
+        "keywords": [
+          "Website",
+          "SEO"
+        ]
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "category-general",
+      "name": "General",
+      "slug": "general",
+      "description": "For posts without a topic of their own.",
+      "createdAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    {
+      "id": "category-guides",
+      "name": "Guides",
+      "slug": "guides",
+      "description": "How to use and run the site.",
+      "createdAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    {
+      "id": "category-writing",
+      "name": "Writing",
+      "slug": "writing",
+      "description": "Texts that visitors read to the end.",
+      "createdAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    }
+  ],
+  "mediaAssets": [
+    {
+      "id": "media-blocks",
+      "title": "Page blocks",
+      "url": "/samples/blocks.jpg",
+      "altText": "Three page blocks stacked on top of each other, one being moved",
+      "mimeType": "image/jpeg",
+      "width": 1200,
+      "height": 750,
+      "sizeBytes": null,
+      "storageProvider": "external-url",
+      "storageKey": null,
+      "createdAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    {
+      "id": "media-one-place",
+      "title": "One place",
+      "url": "/samples/one-place.jpg",
+      "altText": "A window with a menu and four tiles for pages, posts, pictures and messages",
+      "mimeType": "image/jpeg",
+      "width": 1200,
+      "height": 750,
+      "sizeBytes": null,
+      "storageProvider": "external-url",
+      "storageKey": null,
+      "createdAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    {
+      "id": "media-first-hour",
+      "title": "First hour",
+      "url": "/samples/first-hour.jpg",
+      "altText": "A website window with its heading being edited",
+      "mimeType": "image/jpeg",
+      "width": 1200,
+      "height": 750,
+      "sizeBytes": null,
+      "storageProvider": "external-url",
+      "storageKey": null,
+      "createdAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    {
+      "id": "media-service-page",
+      "title": "Service page",
+      "url": "/samples/service-page.jpg",
+      "altText": "A page with a heading, a short list and one button",
+      "mimeType": "image/jpeg",
+      "width": 1200,
+      "height": 750,
+      "sizeBytes": null,
+      "storageProvider": "external-url",
+      "storageKey": null,
+      "createdAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    {
+      "id": "media-launch-list",
+      "title": "Launch list",
+      "url": "/samples/launch-list.jpg",
+      "altText": "A list with eight ticked boxes",
+      "mimeType": "image/jpeg",
+      "width": 1200,
+      "height": 750,
+      "sizeBytes": null,
+      "storageProvider": "external-url",
+      "storageKey": null,
+      "createdAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    {
+      "id": "media-bakery",
+      "title": "Bakery website",
+      "url": "/samples/bakery.jpg",
+      "altText": "Drawing of a bakery website with three loaves",
+      "mimeType": "image/jpeg",
+      "width": 1200,
+      "height": 750,
+      "sizeBytes": null,
+      "storageProvider": "external-url",
+      "storageKey": null,
+      "createdAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    {
+      "id": "media-clinic",
+      "title": "Clinic booking",
+      "url": "/samples/clinic.jpg",
+      "altText": "Drawing of a booking calendar with one day chosen",
+      "mimeType": "image/jpeg",
+      "width": 1200,
+      "height": 750,
+      "sizeBytes": null,
+      "storageProvider": "external-url",
+      "storageKey": null,
+      "createdAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    {
+      "id": "media-library",
+      "title": "Library website",
+      "url": "/samples/library.jpg",
+      "altText": "Drawing of a row of books next to a search field",
+      "mimeType": "image/jpeg",
+      "width": 1200,
+      "height": 750,
+      "sizeBytes": null,
+      "storageProvider": "external-url",
+      "storageKey": null,
+      "createdAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    },
+    {
+      "id": "media-share",
+      "title": "Default share picture",
+      "url": "/og-default.jpg",
+      "altText": "Vanilla CMS",
+      "mimeType": "image/jpeg",
+      "width": 1200,
+      "height": 630,
+      "sizeBytes": null,
+      "storageProvider": "external-url",
+      "storageKey": null,
+      "createdAt": "2026-12-26T08:00:00.000Z",
+      "updatedAt": "2026-12-26T08:00:00.000Z"
+    }
+  ]
+}

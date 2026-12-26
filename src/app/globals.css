@@ -1,0 +1,199 @@
+/* Base styles of the admin. Public pages use site.css. */
+
+@tailwind base;
+@tailwind components;
+
+:root {
+  --bg: #eef2f7;
+  --bg-soft: #f6f8fc;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+  --text: #0c1730;
+  --text-muted: #637391;
+  --line: #d6dfed;
+  --line-strong: #b9c7dd;
+  --primary: #1a2d4c;
+  --primary-hover: #14253f;
+  --accent: #2f6dff;
+  --accent-soft: #a3c0ff;
+  --success: #1f8c47;
+  --warning: #c58a1e;
+  --danger: #bd3146;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 32px;
+  --shadow-soft: 0 16px 44px rgba(17, 37, 73, 0.1);
+  --shadow-mid: 0 24px 60px rgba(17, 37, 73, 0.16);
+  --space-1: 6px;
+  --space-2: 10px;
+  --space-3: 14px;
+  --space-4: 18px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 44px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body {
+  color: var(--text);
+  background: linear-gradient(180deg, #f4f6fa 0%, #eef2f8 45%, #f6f7fb 100%);
+  font-family: var(--font-body), ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+
+main {
+  overflow-x: clip;
+}
+
+.cms-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  font-weight: 700;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.cms-btn:hover {
+  transform: translateY(-2px);
+}
+
+.cms-btn:active {
+  transform: translateY(0);
+  opacity: 0.82;
+}
+
+.cms-btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 8px 16px rgba(19, 35, 62, 0.22);
+}
+
+.cms-btn-primary:hover {
+  background: var(--primary-hover);
+  box-shadow: 0 10px 20px rgba(19, 35, 62, 0.3);
+}
+
+.cms-btn-secondary {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.72);
+  color: #243758;
+}
+
+.cms-btn-secondary:hover {
+  background: rgba(36, 55, 88, 0.06);
+  border-color: #243758;
+}
+
+.cms-btn-ghost {
+  border-color: #c4d2e8;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1f355c;
+}
+
+.cms-btn-ghost:hover {
+  background: rgba(36, 55, 88, 0.05);
+  border-color: #1f355c;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+:where(textarea) {
+  resize: vertical;
+  min-height: 100px;
+}
+
+:where(button) {
+  border: 0;
+  border-radius: 9px;
+  min-height: 38px;
+  padding: 8px 14px;
+  cursor: pointer;
+  background: #1e293b;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+:where(button:hover) {
+  background: #0f172a;
+}
+
+:where(button[class*="text-"]:not([class^="bg-"]):not([class*=" bg-"]):not([class*="cms-btn"]):not([class*="admin-action-btn"])) {
+  background: transparent;
+}
+
+:where(button[class*="border-"]:not([class^="bg-"]):not([class*=" bg-"]):not([class*="cms-btn"]):not([class*="admin-action-btn"])) {
+  background: #ffffff;
+}
+
+:where(button[class*="text-"]:not([class^="bg-"]):not([class*=" bg-"]):not([class*="cms-btn"]):not([class*="admin-action-btn"]):hover) {
+  background: #f1f5f9;
+}
+
+:where(button:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.error {
+  color: var(--danger);
+}
+
+.muted {
+  color: var(--text-muted);
+}

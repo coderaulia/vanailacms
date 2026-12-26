@@ -1,0 +1,120 @@
+{
+  "common": {
+    "languageLabel": "Language",
+    "home": "Home",
+    "readMore": "Read more"
+  },
+  "nav": {
+    "main": "Main menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "footer": {
+    "pages": "Pages",
+    "services": "Services",
+    "contact": "Contact",
+    "email": "Email",
+    "legal": "Legal",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use"
+  },
+  "adminPreview": {
+    "label": "Drawing of the page editor: a list of blocks that can be moved and switched on or off",
+    "menu": [
+      "Pages",
+      "Posts",
+      "Portfolio",
+      "Media",
+      "Messages"
+    ],
+    "title": "Home page",
+    "publish": "Save",
+    "blocks": [
+      "Hero",
+      "Our services",
+      "Why choose us",
+      "Client names"
+    ],
+    "saved": "Page saved"
+  },
+  "list": {
+    "search": "Search",
+    "topics": "Topics",
+    "all": "All",
+    "nothing": "Nothing matches your search.",
+    "showAll": "Show everything",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}"
+  },
+  "blog": {
+    "name": "Blog",
+    "title": "Blog",
+    "lead": "Guides and notes. These three are samples, so you can see how a list and a post look.",
+    "search": "Search posts",
+    "empty": "No posts yet.",
+    "minutes": "{count} min read",
+    "tags": "Topics of this post",
+    "share": "Share this post",
+    "related": "Read next",
+    "metaTitle": "Blog",
+    "metaDescription": "Guides and notes about running your own website: first steps, writing service pages and what to check before launch."
+  },
+  "portfolio": {
+    "name": "Portfolio",
+    "title": "Portfolio",
+    "lead": "Sample projects that show how a case study looks. Replace them with your own work.",
+    "search": "Search projects",
+    "empty": "No projects yet.",
+    "client": "Client",
+    "service": "Service",
+    "industry": "Industry",
+    "challenge": "The problem",
+    "solution": "What we did",
+    "outcome": "What changed",
+    "visit": "Visit the project",
+    "gallery": "Pictures",
+    "related": "More projects",
+    "relatedToService": "Projects with this service",
+    "metaTitle": "Portfolio",
+    "metaDescription": "Sample projects in Vanilla CMS: see how a case study with facts, pictures and a related service looks."
+  },
+  "contact": {
+    "name": "Your name",
+    "email": "Email",
+    "company": "Company (optional)",
+    "topic": "What is it about?",
+    "topicChoose": "Choose a topic",
+    "topics": {
+      "Website design": "Website design",
+      "Web development": "Web development",
+      "Content and SEO": "Content and SEO",
+      "Something else": "Something else"
+    },
+    "message": "Message",
+    "send": "Send message",
+    "sending": "Sending…",
+    "sentTitle": "Message sent",
+    "sentText": "Thank you. We will answer at {email}.",
+    "errorSend": "Your message was not sent. Check the fields and try again.",
+    "errorTooMany": "Too many messages in a short time. Try again in ten minutes.",
+    "errorUnavailable": "The form is not connected to a database yet, so your message was not saved.",
+    "address": "Address"
+  },
+  "cookies": {
+    "label": "Cookies",
+    "text": "May Google set cookies here? They show us which ads and pages bring people to us. The site works the same if you say no.",
+    "yes": "Allow",
+    "no": "No thanks",
+    "change": "Change my cookie choice",
+    "policyTitle": "Google",
+    "policyText": "We use Google's tag to see which ads and pages lead to a message. It sends Google the page you visit and technical data about your browser, never what you typed. Google only sets cookies when you allow them."
+  },
+  "notFound": {
+    "title": "This page does not exist.",
+    "text": "The address may have changed, or it was typed wrong.",
+    "home": "Go to the home page",
+    "contact": "Contact us"
+  }
+}

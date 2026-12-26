@@ -1,0 +1,120 @@
+{
+  "common": {
+    "languageLabel": "Bahasa",
+    "home": "Beranda",
+    "readMore": "Selengkapnya"
+  },
+  "nav": {
+    "main": "Menu utama",
+    "openMenu": "Buka menu",
+    "closeMenu": "Tutup menu"
+  },
+  "footer": {
+    "pages": "Halaman",
+    "services": "Layanan",
+    "contact": "Kontak",
+    "email": "Email",
+    "legal": "Legal",
+    "privacy": "Kebijakan privasi",
+    "terms": "Ketentuan penggunaan"
+  },
+  "adminPreview": {
+    "label": "Gambar editor halaman: daftar blok yang bisa dipindah, dinyalakan, dan dimatikan",
+    "menu": [
+      "Halaman",
+      "Artikel",
+      "Portofolio",
+      "Media",
+      "Pesan"
+    ],
+    "title": "Beranda",
+    "publish": "Simpan",
+    "blocks": [
+      "Pembuka",
+      "Layanan kami",
+      "Mengapa kami",
+      "Nama klien"
+    ],
+    "saved": "Halaman tersimpan"
+  },
+  "list": {
+    "search": "Cari",
+    "topics": "Topik",
+    "all": "Semua",
+    "nothing": "Tidak ada yang cocok dengan pencarian Anda.",
+    "showAll": "Tampilkan semua",
+    "pages": "Halaman",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "pageOf": "Halaman {page} dari {pages}"
+  },
+  "blog": {
+    "name": "Blog",
+    "title": "Blog",
+    "lead": "Panduan dan catatan. Tiga artikel ini contoh, supaya Anda melihat bentuk daftar dan artikelnya.",
+    "search": "Cari artikel",
+    "empty": "Belum ada artikel.",
+    "minutes": "{count} menit baca",
+    "tags": "Topik artikel ini",
+    "share": "Bagikan artikel ini",
+    "related": "Baca berikutnya",
+    "metaTitle": "Blog",
+    "metaDescription": "Panduan dan catatan untuk mengelola situs sendiri: langkah pertama, menulis halaman layanan, dan pemeriksaan sebelum terbit."
+  },
+  "portfolio": {
+    "name": "Portofolio",
+    "title": "Portofolio",
+    "lead": "Proyek contoh untuk menunjukkan bentuk studi kasus. Ganti dengan karya Anda sendiri.",
+    "search": "Cari proyek",
+    "empty": "Belum ada proyek.",
+    "client": "Klien",
+    "service": "Layanan",
+    "industry": "Bidang",
+    "challenge": "Masalahnya",
+    "solution": "Yang kami kerjakan",
+    "outcome": "Yang berubah",
+    "visit": "Kunjungi proyek",
+    "gallery": "Gambar",
+    "related": "Proyek lain",
+    "relatedToService": "Proyek dengan layanan ini",
+    "metaTitle": "Portofolio",
+    "metaDescription": "Proyek contoh di Vanilla CMS: lihat bentuk studi kasus dengan fakta, gambar, dan layanan terkait."
+  },
+  "contact": {
+    "name": "Nama Anda",
+    "email": "Email",
+    "company": "Perusahaan (opsional)",
+    "topic": "Tentang apa?",
+    "topicChoose": "Pilih topik",
+    "topics": {
+      "Website design": "Desain situs",
+      "Web development": "Pengembangan web",
+      "Content and SEO": "Konten dan SEO",
+      "Something else": "Hal lain"
+    },
+    "message": "Pesan",
+    "send": "Kirim pesan",
+    "sending": "Mengirim…",
+    "sentTitle": "Pesan terkirim",
+    "sentText": "Terima kasih. Kami akan membalas ke {email}.",
+    "errorSend": "Pesan Anda belum terkirim. Periksa isian lalu coba lagi.",
+    "errorTooMany": "Terlalu banyak pesan dalam waktu singkat. Coba lagi sepuluh menit lagi.",
+    "errorUnavailable": "Formulir belum terhubung ke database, jadi pesan Anda tidak tersimpan.",
+    "address": "Alamat"
+  },
+  "cookies": {
+    "label": "Cookie",
+    "text": "Boleh Google memasang cookie di sini? Dari situ kami tahu iklan dan halaman mana yang membawa pengunjung. Situs tetap berjalan sama kalau Anda menolak.",
+    "yes": "Boleh",
+    "no": "Tidak",
+    "change": "Ubah pilihan cookie",
+    "policyTitle": "Google",
+    "policyText": "Kami memakai tag Google untuk melihat iklan dan halaman mana yang menghasilkan pesan. Google menerima halaman yang Anda kunjungi dan data teknis browser Anda, bukan yang Anda ketik. Google hanya memasang cookie kalau Anda mengizinkan."
+  },
+  "notFound": {
+    "title": "Halaman ini tidak ada.",
+    "text": "Alamatnya mungkin sudah berubah atau salah ketik.",
+    "home": "Ke beranda",
+    "contact": "Hubungi kami"
+  }
+}
