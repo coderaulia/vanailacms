@@ -62,9 +62,9 @@ async function readPublishedPageBySlug(slug: string): Promise<LandingPage | null
   return pages.find((page) => page.seo.slug.toLowerCase() === normalized) ?? null;
 }
 
-// 60-second TTL ensures scheduled publish/unpublish takes effect without a
-// cron job — content is re-checked at most once per minute automatically.
-const SCHEDULED_CONTENT_TTL = 60;
+// Scheduled publish/unpublish takes effect without a cron job: content is
+// re-checked every 5 minutes. A save in the admin still shows at once.
+const SCHEDULED_CONTENT_TTL = 300;
 
 const getCachedSiteSettings = unstable_cache(
   async () => contentStore.getSettings(),

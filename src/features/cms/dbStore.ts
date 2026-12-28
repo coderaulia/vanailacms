@@ -575,12 +575,9 @@ async function ensureDbBootstrap() {
     return;
   }
 
-  if (bootstrapPromise) {
-    await bootstrapPromise;
-    return;
-  }
-
-  bootstrapPromise = (async () => {
+  // Runs once per server process. Every save and import syncs its own tag links,
+  // so repeating this on each read would only add load on the database.
+  bootstrapPromise ??= (async () => {
     const db = getDb();
     const defaults = getDefaultContent();
 
@@ -685,7 +682,6 @@ async function ensureDbBootstrap() {
 
   try {
     await bootstrapPromise;
-    bootstrapPromise = null; // Reset only on success
   } catch (error) {
     bootstrapPromise = null; // Reset on error to allow retry
     throw error;

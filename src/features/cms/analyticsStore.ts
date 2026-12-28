@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { desc, gte, inArray } from 'drizzle-orm';
+import { count, desc, gte, inArray } from 'drizzle-orm';
 
 import { getDb } from '@/db/client';
 import { analyticsEventsTable } from '@/db/schema';
@@ -227,15 +227,14 @@ export async function getViewCountsForPaths(paths: string[]): Promise<Map<string
 
   try {
     const rows = await getDb()
-      .select({ entityId: analyticsEventsTable.entityId })
+      .select({ entityId: analyticsEventsTable.entityId, views: count() })
       .from(analyticsEventsTable)
-      .where(inArray(analyticsEventsTable.entityId, uniquePaths));
+      .where(inArray(analyticsEventsTable.entityId, uniquePaths))
+      .groupBy(analyticsEventsTable.entityId);
 
     const counts = new Map<string, number>();
     for (const row of rows) {
-      if (row.entityId) {
-        counts.set(row.entityId, (counts.get(row.entityId) ?? 0) + 1);
-      }
+      if (row.entityId) counts.set(row.entityId, row.views);
     }
     return counts;
   } catch (error) {
@@ -255,7 +254,21 @@ export async function getAnalyticsSummary(days = 30, excludeInternal = true): Pr
   let rows;
   try {
     rows = await getDb()
-      .select()
+      .select({
+        path: analyticsEventsTable.path,
+        entityType: analyticsEventsTable.entityType,
+        entityId: analyticsEventsTable.entityId,
+        referrer: analyticsEventsTable.referrer,
+        utmSource: analyticsEventsTable.utmSource,
+        utmMedium: analyticsEventsTable.utmMedium,
+        utmCampaign: analyticsEventsTable.utmCampaign,
+        visitorId: analyticsEventsTable.visitorId,
+        sessionId: analyticsEventsTable.sessionId,
+        deviceType: analyticsEventsTable.deviceType,
+        browser: analyticsEventsTable.browser,
+        isInternal: analyticsEventsTable.isInternal,
+        createdAt: analyticsEventsTable.createdAt
+      })
       .from(analyticsEventsTable)
       .where(gte(analyticsEventsTable.createdAt, cutoff))
       .orderBy(desc(analyticsEventsTable.createdAt))
