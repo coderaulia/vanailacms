@@ -53,7 +53,7 @@ function ReorderPanel({ user, onClose, onSaved }: ReorderPanelProps) {
       setLoading(true);
       try {
         const params = new URLSearchParams({ includeDrafts: '1', pageSize: '200' });
-        const response = await fetch(`/api/admin/portfolio?${params.toString()}`);
+        const response = await csrfFetch(`/api/admin/portfolio?${params.toString()}`);
         if (!response.ok) {
           setError('Failed to load projects for reordering.');
           return;
@@ -238,6 +238,9 @@ function PortfolioList({ user, onReorder }: PortfolioListProps) {
   const router = useRouter();
 
   const [q, setQ] = useState(searchParams.get('q') ?? '');
+  // What is in the search box. It becomes the search itself after a short pause in typing.
+  const [searchText, setSearchText] = useState(q);
+  const latestRequest = useRef(0);
   const [status, setStatus] = useState(searchParams.get('status') ?? 'all');
   const [tag, setTag] = useState(searchParams.get('tag') ?? '');
   const [featured, setFeatured] = useState(searchParams.get('featured') ?? 'all');
@@ -265,7 +268,18 @@ function PortfolioList({ user, onReorder }: PortfolioListProps) {
     router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
   }, [q, status, tag, featured, dateSort, page, pageSize, pathname, router]);
 
+  useEffect(() => {
+    if (searchText === q) return;
+    const timer = window.setTimeout(() => {
+      setQ(searchText);
+      setPage(1);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [searchText, q]);
+
   const loadProjects = useCallback(async () => {
+    // Answers can arrive out of order: only the newest one counts.
+    const request = ++latestRequest.current;
     try {
       setLoading(true);
       const params = new URLSearchParams({
@@ -278,7 +292,8 @@ function PortfolioList({ user, onReorder }: PortfolioListProps) {
         page: String(page),
         pageSize: String(pageSize)
       });
-      const response = await fetch(`/api/admin/portfolio?${params.toString()}`);
+      const response = await csrfFetch(`/api/admin/portfolio?${params.toString()}`);
+      if (request !== latestRequest.current) return;
       if (!response.ok) {
         setError('Failed to load portfolio projects.');
         return;
@@ -287,7 +302,7 @@ function PortfolioList({ user, onReorder }: PortfolioListProps) {
       setData(payload);
       setError('');
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   }, [dateSort, featured, page, pageSize, q, status, tag]);
 
@@ -375,7 +390,7 @@ function PortfolioList({ user, onReorder }: PortfolioListProps) {
     await loadProjects();
   };
 
-  if (loading) return <AdminLoading label="Loading projects..." />;
+  if (loading && !data) return <AdminLoading label="Loading projects..." />;
   if (error && !data) return <p className="error">{error}</p>;
   if (!data) return null;
 
@@ -400,11 +415,8 @@ function PortfolioList({ user, onReorder }: PortfolioListProps) {
             Search
             <input
               placeholder="Search by title/client/service"
-              value={q}
-              onChange={(event) => {
-                setQ(event.target.value);
-                setPage(1);
-              }}
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
             />
           </label>
           <label>

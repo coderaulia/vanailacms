@@ -855,7 +855,7 @@ function DashboardPanel({ user, isCustomizing, setIsCustomizing }: DashboardPane
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    fetch('/api/admin/dashboard')
+    csrfFetch('/api/admin/dashboard')
       .then(async (response) => {
         if (!response.ok) {
           throw new Error('Failed to load dashboard.');
@@ -866,7 +866,7 @@ function DashboardPanel({ user, isCustomizing, setIsCustomizing }: DashboardPane
         setError(err instanceof Error ? err.message : 'Failed to load dashboard.');
       });
 
-    fetch('/api/admin/dashboard/preferences')
+    csrfFetch('/api/admin/dashboard/preferences')
       .then(async (response) => {
         if (!response.ok) return;
         const payload = (await response.json()) as { preferences: DashboardPreferences };

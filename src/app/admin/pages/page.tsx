@@ -41,7 +41,7 @@ function PagesList({ user }: PagesListProps) {
   const loadPages = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/admin/pages');
+      const response = await csrfFetch('/api/admin/pages');
       if (!response.ok) {
         setError('Failed to load pages.');
         return;

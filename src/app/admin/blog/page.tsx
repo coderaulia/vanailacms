@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Plus } from 'lucide-react';
 
@@ -39,6 +39,9 @@ function BlogList({ user }: BlogListProps) {
   const router = useRouter();
 
   const [q, setQ] = useState(searchParams.get('q') ?? '');
+  // What is in the search box. It becomes the search itself after a short pause in typing.
+  const [searchText, setSearchText] = useState(q);
+  const latestRequest = useRef(0);
   const [status, setStatus] = useState(searchParams.get('status') ?? 'all');
   const [category, setCategory] = useState(searchParams.get('category') ?? '');
   const [dateSort, setDateSort] = useState(searchParams.get('dateSort') ?? 'newest');
@@ -64,7 +67,18 @@ function BlogList({ user }: BlogListProps) {
     router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
   }, [q, status, category, dateSort, page, pageSize, pathname, router]);
 
+  useEffect(() => {
+    if (searchText === q) return;
+    const timer = window.setTimeout(() => {
+      setQ(searchText);
+      setPage(1);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [searchText, q]);
+
   const loadPosts = useCallback(async () => {
+    // Answers can arrive out of order: only the newest one counts.
+    const request = ++latestRequest.current;
     try {
       setLoading(true);
       const params = new URLSearchParams({
@@ -76,7 +90,8 @@ function BlogList({ user }: BlogListProps) {
         page: String(page),
         pageSize: String(pageSize)
       });
-      const response = await fetch(`/api/admin/blog?${params.toString()}`);
+      const response = await csrfFetch(`/api/admin/blog?${params.toString()}`);
+      if (request !== latestRequest.current) return;
       if (!response.ok) {
         setError('Failed to load posts.');
         return;
@@ -85,7 +100,7 @@ function BlogList({ user }: BlogListProps) {
       setData(payload);
       setError('');
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   }, [category, dateSort, page, pageSize, q, status]);
 
@@ -136,7 +151,7 @@ function BlogList({ user }: BlogListProps) {
     await loadPosts();
   };
 
-  if (loading) return <AdminLoading label="Loading posts..." />;
+  if (loading && !data) return <AdminLoading label="Loading posts..." />;
   if (error && !data) return <p className="error">{error}</p>;
   if (!data) return null;
 
@@ -161,11 +176,8 @@ function BlogList({ user }: BlogListProps) {
             Search
             <input
               placeholder="Search by title or author"
-              value={q}
-              onChange={(event) => {
-                setQ(event.target.value);
-                setPage(1);
-              }}
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
             />
           </label>
           <label>
