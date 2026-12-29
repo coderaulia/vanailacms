@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server';
 import { assertAdminPermission, assertAdminRequest, logAdminAuditEvent } from '@/features/cms/adminAuth';
 import { createPortfolioProject, queryPortfolioProjects } from '@/features/cms/contentStore';
 import { revalidatePublicCmsCache } from '@/features/cms/publicCache';
+import { hasAdminPermission } from '@/features/cms/adminPermissions';
+import { publishStateChanged } from '@/features/cms/publicationState';
 import type { PortfolioProject } from '@/features/cms/types';
 
 export async function GET(request: Request) {
@@ -41,7 +43,11 @@ export async function POST(request: Request) {
   const session = auth.session;
 
   const payload = (await request.json().catch(() => null)) as Partial<PortfolioProject> | null;
-  const project = await createPortfolioProject(payload ?? {});
+  const canPublish = hasAdminPermission(session.user.role, 'content:publish');
+  if (!canPublish && publishStateChanged(null, payload ?? {})) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+  const project = await createPortfolioProject(canPublish ? payload ?? {} : { ...payload, status: 'draft' });
 
   try {
     await logAdminAuditEvent(request, {

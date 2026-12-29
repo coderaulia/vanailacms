@@ -4,6 +4,7 @@ import { assertAdminPermission, assertAdminRequest, logAdminAuditEvent } from '@
 import { captureContentRevision } from '@/features/cms/contentRevisions';
 import { getPageById, upsertPage } from '@/features/cms/contentStore';
 import { revalidatePublicCmsCache } from '@/features/cms/publicCache';
+import { publishStateChanged } from '@/features/cms/publicationState';
 import { isValidPageId, validateLandingPage, validationFailed } from '@/features/cms/validators';
 
 type RouteContext = {
@@ -50,11 +51,8 @@ export async function PUT(request: Request, { params }: RouteContext) {
     return NextResponse.json({ error: 'Invalid page payload' }, { status: 400 });
   }
 
-  const publishStateChanged =
-    existing.published !== payload.published ||
-    (existing.scheduledPublishAt ?? null) !== (payload.scheduledPublishAt ?? null) ||
-    (existing.scheduledUnpublishAt ?? null) !== (payload.scheduledUnpublishAt ?? null);
-  if (publishStateChanged) {
+  const changesPublishState = publishStateChanged(existing, payload);
+  if (changesPublishState) {
     const publishAuth = await assertAdminPermission(request, 'content:publish');
     if ('error' in publishAuth) return publishAuth.error;
   }
@@ -67,7 +65,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
       await captureContentRevision({
         entityType: 'page',
         entityId: page.id,
-        label: publishStateChanged ? 'Saved page with publish changes' : 'Saved page',
+        label: changesPublishState ? 'Saved page with publish changes' : 'Saved page',
         payload: page,
         userId: session.user.id,
         userDisplayName: session?.user.displayName ?? null

@@ -113,3 +113,20 @@ export function getPortfolioProjectPublicationLabel(project: PortfolioProject, n
 export function getLandingPagePublicationLabel(page: LandingPage, now = Date.now()) {
   return getPagePublicationLabel(page, now);
 }
+
+type PublishState = {
+  status?: 'draft' | 'published';
+  published?: boolean;
+  scheduledPublishAt?: string | null;
+  scheduledUnpublishAt?: string | null;
+};
+
+/** True when saving `next` changes if or when the content is public, which needs the publish permission. */
+export function publishStateChanged(current: PublishState | null, next: PublishState) {
+  const isPublished = (item: PublishState | null) => item?.status === 'published' || item?.published === true;
+  return (
+    isPublished(current) !== isPublished(next) ||
+    (current?.scheduledPublishAt || null) !== (next.scheduledPublishAt || null) ||
+    (current?.scheduledUnpublishAt || null) !== (next.scheduledUnpublishAt || null)
+  );
+}

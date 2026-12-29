@@ -4,6 +4,7 @@ import { assertAdminPermission, assertAdminRequest, logAdminAuditEvent } from '@
 import { captureContentRevision } from '@/features/cms/contentRevisions';
 import { deleteBlogPost, getBlogPostById, updateBlogPost } from '@/features/cms/contentStore';
 import { revalidateBlogCache } from '@/features/cms/publicCache';
+import { publishStateChanged } from '@/features/cms/publicationState';
 import { validateBlogPost, validationFailed } from '@/features/cms/validators';
 
 type RouteContext = {
@@ -34,6 +35,15 @@ export async function PUT(request: Request, { params }: RouteContext) {
     validationFailed('/api/admin/blog/[id]', body);
     return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
   }
+  const existing = await getBlogPostById(id);
+  if (!existing) {
+    return NextResponse.json({ error: 'Post not found' }, { status: 404 });
+  }
+  if (publishStateChanged(existing, payload)) {
+    const publishAuth = await assertAdminPermission(request, 'content:publish');
+    if ('error' in publishAuth) return publishAuth.error;
+  }
+
   const post = await updateBlogPost(id, payload);
   if (!post) {
     return NextResponse.json({ error: 'Post not found' }, { status: 404 });

@@ -4,6 +4,8 @@ import { assertAdminPermission, getAdminSession, logAdminAuditEvent } from '@/fe
 import { createBlogPost, queryBlogPosts } from '@/features/cms/contentStore';
 import { revalidateBlogCache } from '@/features/cms/publicCache';
 import { getViewCountsForPaths } from '@/features/cms/analyticsStore';
+import { hasAdminPermission } from '@/features/cms/adminPermissions';
+import { publishStateChanged } from '@/features/cms/publicationState';
 import type { BlogPost } from '@/features/cms/types';
 
 export async function GET(request: Request) {
@@ -45,7 +47,11 @@ export async function POST(request: Request) {
   const session = auth.session;
 
   const payload = (await request.json().catch(() => null)) as Partial<BlogPost> | null;
-  const post = await createBlogPost(payload ?? {});
+  const canPublish = hasAdminPermission(session.user.role, 'content:publish');
+  if (!canPublish && publishStateChanged(null, payload ?? {})) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+  const post = await createBlogPost(canPublish ? payload ?? {} : { ...payload, status: 'draft' });
 
   try {
     await logAdminAuditEvent(request, {

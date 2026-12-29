@@ -8,6 +8,7 @@ import {
   updatePortfolioProject
 } from '@/features/cms/contentStore';
 import { revalidatePublicCmsCache } from '@/features/cms/publicCache';
+import { publishStateChanged } from '@/features/cms/publicationState';
 import { validatePortfolioProject, validationFailed } from '@/features/cms/validators';
 
 type RouteContext = {
@@ -39,6 +40,15 @@ export async function PUT(request: Request, { params }: RouteContext) {
   if (!payload || payload.id !== id) {
     validationFailed('/api/admin/portfolio/[id]', body);
     return NextResponse.json({ error: 'Invalid portfolio payload' }, { status: 400 });
+  }
+
+  const existing = await getPortfolioProjectById(id);
+  if (!existing) {
+    return NextResponse.json({ error: 'Portfolio project not found' }, { status: 404 });
+  }
+  if (publishStateChanged(existing, payload)) {
+    const publishAuth = await assertAdminPermission(request, 'content:publish');
+    if ('error' in publishAuth) return publishAuth.error;
   }
 
   const project = await updatePortfolioProject(id, payload);
