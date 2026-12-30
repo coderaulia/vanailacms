@@ -35,6 +35,9 @@ async function withCacheFallback<T>(cached: () => Promise<T>, uncached: () => Pr
   }
 }
 
+// Without this the next visitor still gets the old content once, even a post that was just deleted.
+const expireNow = { expire: 0 };
+
 function safelyRevalidate(action: () => void) {
   try {
     action();
@@ -178,21 +181,21 @@ export function getCachedPublicPortfolioProjectBySlug(slug: string) {
 
 /** Scoped revalidation helpers — prefer these over revalidatePublicCmsCache for targeted mutations. */
 export function revalidateBlogCache() {
-  safelyRevalidate(() => revalidateTag(cmsPublicCacheTags.blog, {}));
+  safelyRevalidate(() => revalidateTag(cmsPublicCacheTags.blog, expireNow));
   safelyRevalidate(() => revalidatePath('/blog'));
   safelyRevalidate(() => revalidatePath('/blog/[slug]', 'page'));
   safelyRevalidate(() => revalidatePath('/sitemap.xml'));
 }
 
 export function revalidatePortfolioCache() {
-  safelyRevalidate(() => revalidateTag(cmsPublicCacheTags.portfolio, {}));
+  safelyRevalidate(() => revalidateTag(cmsPublicCacheTags.portfolio, expireNow));
   safelyRevalidate(() => revalidatePath('/portfolio'));
   safelyRevalidate(() => revalidatePath('/portfolio/[slug]', 'page'));
   safelyRevalidate(() => revalidatePath('/sitemap.xml'));
 }
 
 export function revalidatePagesCache() {
-  safelyRevalidate(() => revalidateTag(cmsPublicCacheTags.pages, {}));
+  safelyRevalidate(() => revalidateTag(cmsPublicCacheTags.pages, expireNow));
   safelyRevalidate(() => revalidatePath('/', 'layout'));
   safelyRevalidate(() => revalidatePath('/[slug]', 'page'));
   safelyRevalidate(() => revalidatePath('/sitemap.xml'));
@@ -200,8 +203,8 @@ export function revalidatePagesCache() {
 }
 
 export function revalidateSettingsCache() {
-  safelyRevalidate(() => revalidateTag(cmsPublicCacheTags.settings, {}));
-  safelyRevalidate(() => revalidateTag(cmsPublicCacheTags.media, {}));
+  safelyRevalidate(() => revalidateTag(cmsPublicCacheTags.settings, expireNow));
+  safelyRevalidate(() => revalidateTag(cmsPublicCacheTags.media, expireNow));
   safelyRevalidate(() => revalidatePath('/', 'layout'));
   safelyRevalidate(() => revalidatePath('/sitemap.xml'));
   safelyRevalidate(() => revalidatePath('/robots.txt'));
@@ -210,7 +213,7 @@ export function revalidateSettingsCache() {
 /** Full-site blast — use only for import/restore operations that touch all content. */
 export function revalidatePublicCmsCache() {
   for (const tag of Object.values(cmsPublicCacheTags)) {
-    safelyRevalidate(() => revalidateTag(tag, {}));
+    safelyRevalidate(() => revalidateTag(tag, expireNow));
   }
 
   safelyRevalidate(() => revalidatePath('/', 'layout'));

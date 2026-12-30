@@ -22,10 +22,9 @@ type BlogDetailPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
-export async function generateStaticParams() {
-  const posts = await getPublishedBlogPosts();
-  return posts.map((post) => ({ slug: post.seo.slug }));
-}
+// The layout reads request headers, so this cannot be static. Without this line a site that was built before it had
+// content would answer 500 here until the next build.
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: BlogDetailPageProps) {
   const { locale, slug } = await params;

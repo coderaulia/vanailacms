@@ -1,4 +1,4 @@
-﻿import { and, asc, desc, eq, gt, ilike, isNull, isNotNull, lte, or, sql } from 'drizzle-orm';
+﻿import { and, asc, desc, eq, gt, ilike, inArray, isNull, isNotNull, lte, or, sql } from 'drizzle-orm';
 
 import { getDb } from '@/db/client';
 import {
@@ -17,13 +17,12 @@ import {
 import { customPageRegistry } from '@/config/custom-pages';
 import { getDefaultContent } from './defaultContent';
 import {
-  deleteBlogPostCategoryLinks,
-  deletePortfolioProjectTagLinks,
   mapBlogPostCategorySlugs,
   mapPortfolioProjectTags,
   syncBlogPostCategoryLinks,
   syncPortfolioProjectTagLinks
 } from './dbTaxonomy';
+import { trashBlogPost, trashPortfolioProject } from './contentTrash';
 import { repairRedirectTarget } from './redirectPaths';
 import type {
   BlogPost,
@@ -43,6 +42,8 @@ import {
   mergeWithDefaults,
   normalizePageForWrite,
   compareByPublishedAtDesc,
+  isEmptyDraftPost,
+  isEmptyDraftProject,
   normalizeSettings,
   normalizeSlug,
   nowIso,
@@ -884,7 +885,7 @@ export async function queryBlogPosts(input: BlogQueryInput) {
   const queryText = (input.q ?? '').trim().toLowerCase();
   const category = (input.category ?? '').trim().toLowerCase();
   const status =
-    input.status === 'draft' || input.status === 'published' || input.status === 'all'
+    input.status === 'draft' || input.status === 'published' || input.status === 'empty-drafts'
       ? input.status
       : 'all';
   const dateSort = input.dateSort === 'oldest' ? 'oldest' : 'newest';
@@ -913,7 +914,14 @@ export async function queryBlogPosts(input: BlogQueryInput) {
           )
         );
       }
-      if (status !== 'all') {
+      if (status === 'empty-drafts') {
+        const candidates = await db
+          .select()
+          .from(blogPostsTable)
+          .where(and(eq(blogPostsTable.status, 'draft'), eq(blogPostsTable.title, 'Untitled post')));
+        const ids = candidates.filter((row) => isEmptyDraftPost(rowToPost(row))).map((row) => row.id);
+        conditions.push(ids.length > 0 ? inArray(blogPostsTable.id, ids) : sql`false`);
+      } else if (status !== 'all') {
         conditions.push(eq(blogPostsTable.status, status));
       }
       if (queryText.length > 0) {
@@ -959,7 +967,9 @@ export async function queryBlogPosts(input: BlogQueryInput) {
 
       let filtered = posts.filter((post) => {
         if (!input.includeDrafts && !isBlogPostLive(post)) return false;
-        if (status !== 'all' && post.status !== status) return false;
+        if (status === 'empty-drafts') {
+          if (!isEmptyDraftPost(post)) return false;
+        } else if (status !== 'all' && post.status !== status) return false;
         if (queryText.length > 0) {
           const haystack = `${post.title} ${post.author}`.toLowerCase();
           if (!haystack.includes(queryText)) return false;
@@ -1094,12 +1104,8 @@ export async function updateBlogPost(id: string, payload: BlogPost): Promise<Blo
   return next;
 }
 
-export async function deleteBlogPost(id: string): Promise<boolean> {
-  const existing = await getBlogPostById(id);
-  if (!existing) return false;
-  await deleteBlogPostCategoryLinks([id]);
-  await getDb().delete(blogPostsTable).where(eq(blogPostsTable.id, id));
-  return true;
+export async function deleteBlogPost(id: string, deletedBy = 'unknown'): Promise<boolean> {
+  return trashBlogPost(id, deletedBy);
 }
 
 export async function setPostStatus(id: string, status: 'draft' | 'published'): Promise<BlogPost | null> {
@@ -1134,7 +1140,7 @@ export async function queryPortfolioProjects(input: PortfolioQueryInput) {
   const queryText = (input.q ?? '').trim().toLowerCase();
   const tag = (input.tag ?? '').trim().toLowerCase();
   const status =
-    input.status === 'draft' || input.status === 'published' || input.status === 'all'
+    input.status === 'draft' || input.status === 'published' || input.status === 'empty-drafts'
       ? input.status
       : 'all';
   const featured =
@@ -1177,7 +1183,17 @@ export async function queryPortfolioProjects(input: PortfolioQueryInput) {
                   )
                 );
               }
-              if (status !== 'all') {
+              if (status === 'empty-drafts') {
+                const candidates = await db
+                  .select(portfolioSelectShape(includeRelations))
+                  .from(portfolioProjectsTable)
+                  .where(and(eq(portfolioProjectsTable.status, 'draft'), eq(portfolioProjectsTable.title, 'Untitled project')));
+                const tagMap = await mapPortfolioProjectTags(candidates.map((row) => row.id));
+                const ids = candidates
+                  .filter((row) => isEmptyDraftProject(rowToPortfolio(row as PortfolioRowShape, tagMap.get(row.id) ?? row.tags)))
+                  .map((row) => row.id);
+                conditions.push(ids.length > 0 ? inArray(portfolioProjectsTable.id, ids) : sql`false`);
+              } else if (status !== 'all') {
                 conditions.push(eq(portfolioProjectsTable.status, status));
               }
               if (featured === 'featured') {
@@ -1245,7 +1261,7 @@ function inMemoryQueryPortfolio(
   opts: {
     queryText: string;
     tag: string;
-    status: 'all' | 'draft' | 'published';
+    status: 'all' | 'draft' | 'published' | 'empty-drafts';
     featured: 'all' | 'featured' | 'standard';
     dateSort: 'manual' | 'newest' | 'oldest';
     page: number;
@@ -1261,7 +1277,9 @@ function inMemoryQueryPortfolio(
 
   let filtered = projects.filter((project) => {
     if (!includeDrafts && !isPortfolioProjectLive(project)) return false;
-    if (status !== 'all' && project.status !== status) return false;
+    if (status === 'empty-drafts') {
+      if (!isEmptyDraftProject(project)) return false;
+    } else if (status !== 'all' && project.status !== status) return false;
     if (featured === 'featured' && !project.featured) return false;
     if (featured === 'standard' && project.featured) return false;
     if (queryText.length > 0) {
@@ -1472,15 +1490,8 @@ export async function updatePortfolioProject(
   return next;
 }
 
-export async function deletePortfolioProject(id: string): Promise<boolean> {
-  const existing = await getPortfolioProjectById(id);
-  if (!existing) return false;
-
-  await withPortfolioTableFallback(async () => {
-    await deletePortfolioProjectTagLinks([id]);
-  }, undefined);
-  await getDb().delete(portfolioProjectsTable).where(eq(portfolioProjectsTable.id, id));
-  return true;
+export async function deletePortfolioProject(id: string, deletedBy = 'unknown'): Promise<boolean> {
+  return trashPortfolioProject(id, deletedBy);
 }
 
 export async function setPortfolioProjectStatus(

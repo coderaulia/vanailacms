@@ -12,7 +12,8 @@ export function toDatetimeLocalValue(value: string | null | undefined) {
     return '';
   }
 
-  return date.toISOString().slice(0, 16);
+  // The field shows and takes the time of the person's own computer.
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
 export function fromDatetimeLocalValue(value: string) {
@@ -20,7 +21,7 @@ export function fromDatetimeLocalValue(value: string) {
     return null;
   }
 
-  const date = new Date(`${value}Z`);
+  const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
     return null;
   }

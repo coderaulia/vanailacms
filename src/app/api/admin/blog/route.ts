@@ -7,6 +7,7 @@ import { getViewCountsForPaths } from '@/features/cms/analyticsStore';
 import { captureContentRevision } from '@/features/cms/contentRevisions';
 import { hasAdminPermission } from '@/features/cms/adminPermissions';
 import { publishStateChanged } from '@/features/cms/publicationState';
+import { validateBlogPost } from '@/features/cms/validators';
 import type { BlogPost } from '@/features/cms/types';
 
 export async function GET(request: Request) {
@@ -52,7 +53,14 @@ export async function POST(request: Request) {
   if (!canPublish && publishStateChanged(null, payload ?? {})) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
-  const post = await createBlogPost(canPublish ? payload ?? {} : { ...payload, status: 'draft' });
+  // Cleaned like a later save, so the first save cannot store what an update would refuse.
+  const cleaned = validateBlogPost({ ...payload, id: 'new', title: payload?.title?.trim() || 'Untitled post' });
+  const post = await createBlogPost({
+    ...cleaned,
+    // Left out, these come from the writing settings.
+    tags: payload?.tags && cleaned?.tags,
+    status: canPublish ? payload?.status && cleaned?.status : 'draft'
+  });
 
   try {
     if ((request.headers.get('x-cms-save-mode') ?? 'manual').trim().toLowerCase() !== 'autosave') {

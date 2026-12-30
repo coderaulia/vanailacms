@@ -2,15 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-function normalizeSlug(title: string) {
-  return title
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-}
 import { useRouter } from 'next/navigation';
 
 import type { LandingPage, PortfolioProject, ServiceDetailPageId } from '@/features/cms/types';
@@ -24,6 +15,18 @@ import { csrfFetch } from '@/lib/clientCsrf';
 import { AdminActionButton } from '@/components/admin/AdminActionButton';
 import { ContentRevisionPanel } from '@/components/admin/ContentRevisionPanel';
 import { MediaGalleryField, MediaPickerField } from '@/components/admin/MediaPickerField';
+
+import { CommaListInput } from './CommaListInput';
+
+function normalizeSlug(title: string) {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
 
 type PortfolioEditorFormProps = {
   initialProject: PortfolioProject;
@@ -52,17 +55,6 @@ function normalizePreviewHref(project: PortfolioProject) {
 
 function previewModeHref(path: string) {
   return `/api/admin/preview?action=enable&path=${encodeURIComponent(path)}`;
-}
-
-function toKeywordInput(items: string[] | undefined) {
-  return (items ?? []).join(', ');
-}
-
-function fromKeywordInput(value: string) {
-  return value
-    .split(',')
-    .map((item) => item.trim().toLowerCase())
-    .filter(Boolean);
 }
 
 function normalizeProjectShape(project: PortfolioProject): PortfolioProject {
@@ -174,7 +166,12 @@ export function PortfolioEditorForm({
     setProject((current) => mergeEdits(project, current, normalized));
     setBaseline(normalized);
     setLastSavedAt(payload.project.updatedAt ?? null);
-    setNotice('Project saved');
+    const slug = normalized.seo.slug;
+    setNotice(
+      slug === project.seo.slug.trim()
+        ? 'Project saved'
+        : `Project saved. The address "${project.seo.slug.trim()}" was not available, so it is now "${slug}".`
+    );
     setRevisionReloadKey((current) => current + 1);
 
     if (isNew) {
@@ -209,18 +206,19 @@ export function PortfolioEditorForm({
   };
 
   const deleteProject = async () => {
-    if (!confirm('Delete this portfolio project?')) return;
+    if (!confirm('Move this project to the Trash? You can restore it there for 30 days.')) return;
 
     const response = await csrfFetch(`/api/admin/portfolio/${project.id}`, {
       method: 'DELETE'
     });
 
     if (!response.ok) {
-      setNotice('Failed to delete project');
+      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      setNotice(body?.error || 'Failed to delete project');
       return;
     }
 
-    router.replace('/admin/portfolio');
+    router.replace('/admin/portfolio?trashed=1');
     router.refresh();
   };
 
@@ -556,6 +554,7 @@ export function PortfolioEditorForm({
                 }
                 placeholder="https://example.com/portfolio/..."
               />
+              {fieldErrors['seo.canonical'] ? <span className="admin-error-text">{fieldErrors['seo.canonical']}</span> : null}
             </label>
             <MediaPickerField
               label="Social image"
@@ -577,17 +576,9 @@ export function PortfolioEditorForm({
             />
             <label>
               Keywords (comma separated)
-              <input
-                value={toKeywordInput(project.seo.keywords)}
-                onChange={(event) =>
-                  setProject({
-                    ...project,
-                    seo: {
-                      ...project.seo,
-                      keywords: fromKeywordInput(event.target.value)
-                    }
-                  })
-                }
+              <CommaListInput
+                value={project.seo.keywords ?? []}
+                onChange={(keywords) => setProject({ ...project, seo: { ...project.seo, keywords } })}
               />
             </label>
             <label className="admin-checkbox-row">
@@ -730,17 +721,13 @@ export function PortfolioEditorForm({
                   placeholder="https://example.com"
                 />
                 <span className="admin-subtle">External live project link or demo URL.</span>
+                {fieldErrors.projectUrl ? <span className="admin-error-text">{fieldErrors.projectUrl}</span> : null}
               </label>
               <label style={{ marginTop: 12 }}>
                 Tags (comma separated)
-                <input
-                  value={project.tags.join(', ')}
-                  onChange={(event) =>
-                    setProject({
-                      ...project,
-                      tags: fromKeywordInput(event.target.value)
-                    })
-                  }
+                <CommaListInput
+                  value={project.tags}
+                  onChange={(tags) => setProject({ ...project, tags })}
                   placeholder="react, typescript, nextjs"
                 />
               </label>

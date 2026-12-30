@@ -126,7 +126,8 @@ export function publishStateChanged(current: PublishState | null, next: PublishS
   const isPublished = (item: PublishState | null) => item?.status === 'published' || item?.published === true;
   return (
     isPublished(current) !== isPublished(next) ||
-    (current?.scheduledPublishAt || null) !== (next.scheduledPublishAt || null) ||
-    (current?.scheduledUnpublishAt || null) !== (next.scheduledUnpublishAt || null)
+    // Compared as moments: the database writes the same time differently from the browser.
+    toTime(current?.scheduledPublishAt) !== toTime(next.scheduledPublishAt) ||
+    toTime(current?.scheduledUnpublishAt) !== toTime(next.scheduledUnpublishAt)
   );
 }

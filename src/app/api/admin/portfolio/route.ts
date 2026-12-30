@@ -6,6 +6,7 @@ import { revalidatePublicCmsCache } from '@/features/cms/publicCache';
 import { captureContentRevision } from '@/features/cms/contentRevisions';
 import { hasAdminPermission } from '@/features/cms/adminPermissions';
 import { publishStateChanged } from '@/features/cms/publicationState';
+import { validatePortfolioProject } from '@/features/cms/validators';
 import type { PortfolioProject } from '@/features/cms/types';
 
 export async function GET(request: Request) {
@@ -48,7 +49,13 @@ export async function POST(request: Request) {
   if (!canPublish && publishStateChanged(null, payload ?? {})) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
-  const project = await createPortfolioProject(canPublish ? payload ?? {} : { ...payload, status: 'draft' });
+  // Cleaned like a later save, so the first save cannot store what an update would refuse.
+  const cleaned = validatePortfolioProject({ ...payload, id: '', title: payload?.title?.trim() || 'Untitled project' });
+  const project = await createPortfolioProject({
+    ...cleaned,
+    sortOrder: payload?.sortOrder === undefined ? undefined : cleaned?.sortOrder,
+    status: canPublish ? cleaned?.status : 'draft'
+  });
 
   try {
     if ((request.headers.get('x-cms-save-mode') ?? 'manual').trim().toLowerCase() !== 'autosave') {

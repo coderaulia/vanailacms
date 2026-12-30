@@ -2,10 +2,14 @@ import { getAdminAuditLogs, type AdminAuditLogEntry } from './adminAuth';
 import { getAnalyticsSummary, type AnalyticsSummary } from './analyticsStore';
 import { getContentHealthReport } from './contentHealth';
 import * as contentStore from './contentStore';
+import { getDefaultContent } from './defaultContent';
 import {
   getBlogPostPublicationLabel,
   getLandingPagePublicationLabel,
-  getPortfolioProjectPublicationLabel
+  getPortfolioProjectPublicationLabel,
+  isBlogPostLive,
+  isPageLive,
+  isPortfolioProjectLive
 } from './publicationState';
 import type { BlogPost, ContentHealthReport, LandingPage, PortfolioProject, SiteSettings } from './types';
 
@@ -37,50 +41,80 @@ export type DashboardSummary = {
   health: ContentHealthReport;
 };
 
+/** The share picture the project ships with, or a stand-in: neither is the site's own. */
 function placeholderAsset(value: string) {
-  return /placehold\.co|localhost:3000/i.test(value);
+  // A stored address may have been made into a full one, so compare the path.
+  const path = URL.canParse(value, 'http://site') ? new URL(value, 'http://site').pathname : value;
+  return path === '/og-default.jpg' || /placehold\.co|localhost:3000/i.test(value);
 }
 
-function buildChecklist(settings: SiteSettings, pages: LandingPage[], posts: BlogPost[], projects: PortfolioProject[]): ChecklistItem[] {
+export function buildChecklist(settings: SiteSettings, pages: LandingPage[], posts: BlogPost[], projects: PortfolioProject[]): ChecklistItem[] {
+  const siteUrlDone = Boolean(settings.baseUrl) && !/localhost|example\.com/i.test(settings.baseUrl);
+  const email = settings.contact.emailValue;
+  const emailDone = Boolean(email) && !/example\.com|example\.local/i.test(email);
+  const ogDone = Boolean(settings.defaultOgImage) && !placeholderAsset(settings.defaultOgImage);
+
+  const seoMissing = [
+    settings.seo.titleTemplate.trim() ? '' : 'add a title template',
+    settings.seo.defaultMetaDescription.trim() ? '' : 'add a default description',
+    settings.seo.defaultNoIndex ? 'let search engines index the site' : ''
+  ].filter(Boolean);
+
+  const home = pages.find((page) => page.id === 'home');
+  const sample = getDefaultContent().pages.home.seo;
+  const homeDone =
+    Boolean(home) &&
+    home?.seo.metaTitle !== sample.metaTitle &&
+    home?.seo.metaDescription !== sample.metaDescription &&
+    !/example/i.test(settings.siteName);
+
+  const live =
+    pages.filter((page) => isPageLive(page)).length +
+    posts.filter((post) => isBlogPostLive(post)).length +
+    projects.filter((project) => isPortfolioProjectLive(project)).length;
+
   return [
     {
       id: 'site-url',
       label: 'Set the production site URL',
-      done: Boolean(settings.baseUrl) && !/localhost|example\.com/i.test(settings.baseUrl),
-      detail: settings.baseUrl || 'NEXT_PUBLIC_SITE_URL still uses the default placeholder.'
+      done: siteUrlDone,
+      detail: siteUrlDone
+        ? settings.baseUrl
+        : `Enter the address of the live site in Settings. It is ${settings.baseUrl ? `now ${settings.baseUrl}` : 'still empty'}.`
     },
     {
       id: 'contact-email',
       label: 'Confirm the public contact email',
-      done: Boolean(settings.contact.emailValue) && !/example\.com|example\.local/i.test(settings.contact.emailValue),
-      detail: settings.contact.emailValue || 'Contact email is still empty.'
+      done: emailDone,
+      detail: emailDone ? email : `Enter your own contact email in Settings. It is ${email ? `now ${email}` : 'still empty'}.`
     },
     {
       id: 'default-og',
       label: 'Upload a real Open Graph image',
-      done: Boolean(settings.defaultOgImage) && !placeholderAsset(settings.defaultOgImage),
-      detail: settings.defaultOgImage || 'Default social image is still empty.'
+      done: ogDone,
+      detail: ogDone ? settings.defaultOgImage : 'Upload your own social share image in Settings, under SEO.'
     },
     {
       id: 'seo-defaults',
       label: 'Review SEO and social defaults',
-      done:
-        Boolean(settings.seo.titleTemplate.trim()) &&
-        Boolean(settings.seo.defaultMetaDescription.trim()) &&
-        !settings.seo.defaultNoIndex,
-      detail: 'Confirm title template, default description, and indexing defaults before launch.'
+      done: seoMissing.length === 0,
+      detail: seoMissing.length === 0
+        ? 'Title template and default description are set, and indexing is allowed.'
+        : `In Settings, under SEO: ${seoMissing.join(', ')}.`
     },
     {
       id: 'homepage-copy',
       label: 'Review homepage SEO copy',
-      done: !/example studio|example/i.test(settings.siteName) && pages.some((page) => page.id === 'home'),
-      detail: 'Replace starter copy and verify the homepage title/meta description.'
+      done: homeDone,
+      detail: homeDone
+        ? 'The homepage has its own meta title and description.'
+        : 'Replace the sample meta title and description of the homepage with your own.'
     },
     {
       id: 'first-publish',
       label: 'Publish at least one client-ready content item',
-      done: pages.some((page) => page.published) || posts.some((post) => post.status === 'published') || projects.some((project) => project.status === 'published'),
-      detail: 'Pages, posts, and portfolio items are still all in draft mode.'
+      done: live > 0,
+      detail: live > 0 ? `Published now: ${live}.` : 'Publish a page, post or portfolio project.'
     }
   ];
 }

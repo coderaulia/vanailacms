@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  Circle,
   ExternalLink,
   FileCode,
   Files,
@@ -19,7 +20,23 @@ import {
 } from 'lucide-react';
 
 import { AdminShell } from '@/components/AdminShell';
+import type { ChecklistItem, DashboardSummary } from '@/features/cms/dashboardSummary';
+import type { SiteSettings } from '@/features/cms/types';
 import { csrfFetch } from '@/lib/clientCsrf';
+
+/** The settings API replaces everything it is given, so send all settings with the change in them. */
+async function saveSettings(change: (settings: SiteSettings) => void) {
+  const current = await csrfFetch('/api/admin/settings').catch(() => null);
+  if (!current?.ok) return false;
+  const { settings } = (await current.json()) as { settings: SiteSettings };
+  change(settings);
+  const response = await csrfFetch('/api/admin/settings', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(settings)
+  }).catch(() => null);
+  return Boolean(response?.ok);
+}
 
 type StepStatus = 'pending' | 'in_progress' | 'completed' | 'skipped';
 
@@ -129,20 +146,14 @@ function SiteIdentityStep({ onNext }: { onNext: () => void }) {
     setLoading(true);
     setError('');
 
-    const response = await csrfFetch('/api/admin/settings', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        general: {
-          siteName,
-          baseUrl: siteUrl
-        }
-      })
+    const saved = await saveSettings((settings) => {
+      settings.general.siteName = siteName;
+      settings.general.baseUrl = siteUrl;
     });
 
     setLoading(false);
 
-    if (!response.ok) {
+    if (!saved) {
       setError('Failed to save settings.');
       return;
     }
@@ -237,19 +248,14 @@ function ContactInfoStep({ onNext }: { onNext: () => void }) {
     setLoading(true);
     setError('');
 
-    const response = await csrfFetch('/api/admin/settings', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contact: {
-          emailValue: contactEmail
-        }
-      })
+    const saved = await saveSettings((settings) => {
+      settings.contact.emailValue = contactEmail;
+      settings.contact.emailHref = `mailto:${contactEmail}`;
     });
 
     setLoading(false);
 
-    if (!response.ok) {
+    if (!saved) {
       setError('Failed to save settings.');
       return;
     }
@@ -697,6 +703,17 @@ function SeoStep({ onNext }: { onNext: () => void }) {
 
 function LaunchStep({ onComplete }: { onComplete: () => void }) {
   const [loading, setLoading] = useState(false);
+  const [checklist, setChecklist] = useState<ChecklistItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    csrfFetch('/api/admin/dashboard')
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        setChecklist(((await response.json()) as DashboardSummary).checklist);
+      })
+      .catch(() => setFailed(true));
+  }, []);
 
   const handleComplete = async () => {
     setLoading(true);
@@ -705,15 +722,6 @@ function LaunchStep({ onComplete }: { onComplete: () => void }) {
     onComplete();
   };
 
-  const checklistItems = [
-    { label: 'Site identity & domain URL configured', done: true },
-    { label: 'Public contact & notification email specified', done: true },
-    { label: 'Default marketing content & pages reviewed', done: true },
-    { label: 'Media library & brand assets loaded', done: true },
-    { label: 'SEO meta patterns & sitemaps active', done: true },
-    { label: 'Analytics tracking (database mode enabled)', done: true }
-  ];
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div>
@@ -721,20 +729,22 @@ function LaunchStep({ onComplete }: { onComplete: () => void }) {
           <div style={{ width: 32, height: 32, borderRadius: 8, background: '#f0fdf4', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Rocket size={18} />
           </div>
-          <h3 style={{ margin: 0, fontSize: '1.25rem' }}>Ready to Launch!</h3>
+          <h3 style={{ margin: 0, fontSize: '1.25rem' }}>Before you launch</h3>
         </div>
         <p className="admin-subtle" style={{ margin: 0, fontSize: '0.88rem' }}>
-          Your CMS configuration is complete. Review the system verification checklist below before opening the command center.
+          See what is still open before you launch. You can finish it later from the dashboard.
         </p>
       </div>
 
       <div style={{ display: 'grid', gap: 10 }}>
-        {checklistItems.map((item, idx) => (
+        {failed ? <p className="admin-error-text">Could not load the checklist. See it on the dashboard.</p> : null}
+        {!failed && !checklist ? <p className="admin-subtle">Checking...</p> : null}
+        {checklist?.map((item) => (
           <div
-            key={idx}
+            key={item.id}
             style={{
               display: 'flex',
-              alignItems: 'center',
+              alignItems: 'flex-start',
               gap: 12,
               padding: '10px 14px',
               borderRadius: 12,
@@ -742,10 +752,17 @@ function LaunchStep({ onComplete }: { onComplete: () => void }) {
               border: '1px solid #e2e8f0'
             }}
           >
-            <CheckCircle2 size={18} color="#16a34a" style={{ flexShrink: 0 }} />
-            <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1e293b' }}>
-              {item.label}
-            </span>
+            {item.done ? (
+              <CheckCircle2 size={18} color="#16a34a" style={{ flexShrink: 0 }} />
+            ) : (
+              <Circle size={18} color="#94a3b8" style={{ flexShrink: 0 }} />
+            )}
+            <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+              <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1e293b' }}>
+                {item.label}: {item.done ? 'done' : 'pending'}
+              </span>
+              <span className="admin-subtle" style={{ display: 'block', fontSize: '0.8rem' }}>{item.detail}</span>
+            </div>
           </div>
         ))}
       </div>

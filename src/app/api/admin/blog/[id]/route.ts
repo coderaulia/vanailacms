@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { assertAdminPermission, assertAdminRequest, logAdminAuditEvent } from '@/features/cms/adminAuth';
 import { captureContentRevision } from '@/features/cms/contentRevisions';
 import { deleteBlogPost, getBlogPostById, updateBlogPost } from '@/features/cms/contentStore';
+import { TrashUnavailableError } from '@/features/cms/contentTrash';
 import { revalidateBlogCache } from '@/features/cms/publicCache';
 import { publishStateChanged } from '@/features/cms/publicationState';
 import { validateBlogPost, validationFailed } from '@/features/cms/validators';
@@ -92,7 +93,15 @@ export async function DELETE(request: Request, { params }: RouteContext) {
     return NextResponse.json({ error: 'Post not found' }, { status: 404 });
   }
 
-  const removed = await deleteBlogPost(id);
+  let removed: boolean;
+  try {
+    removed = await deleteBlogPost(id, session.user.displayName || session.user.email);
+  } catch (error) {
+    if (error instanceof TrashUnavailableError) {
+      return NextResponse.json({ error: error.message }, { status: 503 });
+    }
+    throw error;
+  }
   if (!removed) {
     return NextResponse.json({ error: 'Post not found' }, { status: 404 });
   }

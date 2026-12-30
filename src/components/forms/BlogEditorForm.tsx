@@ -16,6 +16,8 @@ import { AdminActionButton } from '@/components/admin/AdminActionButton';
 import { ContentRevisionPanel } from '@/components/admin/ContentRevisionPanel';
 import { MediaPickerField } from '@/components/admin/MediaPickerField';
 
+import { CommaListInput } from './CommaListInput';
+
 const RichContentEditor = dynamic(
   () => import('@/components/admin/RichContentEditor').then((m) => m.RichContentEditor),
   { ssr: false, loading: () => <textarea rows={14} placeholder="Loading editor..." readOnly /> }
@@ -54,17 +56,6 @@ function normalizePreviewHref(post: BlogPost) {
 
 function previewModeHref(path: string) {
   return `/api/admin/preview?action=enable&path=${encodeURIComponent(path)}`;
-}
-
-function toKeywordInput(items: string[] | undefined) {
-  return (items ?? []).join(', ');
-}
-
-function fromKeywordInput(value: string) {
-  return value
-    .split(',')
-    .map((item) => item.trim().toLowerCase())
-    .filter(Boolean);
 }
 
 function countWords(value: string) {
@@ -227,10 +218,13 @@ export function BlogEditorForm({
   };
 
   const deletePost = async () => {
-    if (!canDeleteConfirm) { setNotice('Type DELETE to confirm permanent deletion.'); return; }
+    if (!canDeleteConfirm) { setNotice('Type DELETE to confirm.'); return; }
     const response = await csrfFetch(`/api/admin/blog/${post.id}`, { method: 'DELETE' });
-    if (!response.ok) { setNotice('Failed to delete'); return; }
-    router.replace('/admin/blog'); router.refresh();
+    if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      setNotice(body?.error || 'Failed to delete'); return;
+    }
+    router.replace('/admin/blog?trashed=1'); router.refresh();
   };
 
   useEffect(() => {
@@ -324,11 +318,11 @@ export function BlogEditorForm({
       {showDeleteConfirm ? (
         <section className="admin-card admin-danger-card">
           <h3>Confirm deletion</h3>
-          <p className="admin-subtle">Type DELETE to permanently remove this post.</p>
+          <p className="admin-subtle">Type DELETE to move this post to the Trash. You can restore it there for 30 days.</p>
           <div className="admin-actions">
             <input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} placeholder="Type DELETE" />
             <AdminActionButton icon="delete" variant="danger" disabled={!canDeleteConfirm} onClick={deletePost}>
-              Permanently delete post
+              Move post to Trash
             </AdminActionButton>
           </div>
         </section>
@@ -555,9 +549,9 @@ export function BlogEditorForm({
             ) : null}
             <label>
               Keywords (comma separated)
-              <input
-                value={toKeywordInput(post.seo.keywords)}
-                onChange={(e) => setPost({ ...post, seo: { ...post.seo, keywords: fromKeywordInput(e.target.value) } })}
+              <CommaListInput
+                value={post.seo.keywords ?? []}
+                onChange={(keywords) => setPost({ ...post, seo: { ...post.seo, keywords } })}
               />
             </label>
             <label className="admin-checkbox-row">
@@ -681,9 +675,9 @@ export function BlogEditorForm({
 
               <label style={{ marginTop: 12 }}>
                 Tags (comma separated)
-                <input
-                  value={post.tags.join(', ')}
-                  onChange={(e) => setPost({ ...post, tags: fromKeywordInput(e.target.value) })}
+                <CommaListInput
+                  value={post.tags}
+                  onChange={(tags) => setPost({ ...post, tags })}
                   placeholder="tech, news, update"
                 />
               </label>

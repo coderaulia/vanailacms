@@ -256,7 +256,7 @@ function PortfolioList({ user, onReorder }: PortfolioListProps) {
   const [data, setData] = useState<PortfolioListPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(searchParams.get('trashed') ? 'Moved to the Trash.' : '');
   const [bulkPending, setBulkPending] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
@@ -345,6 +345,36 @@ function PortfolioList({ user, onReorder }: PortfolioListProps) {
 
   const canEdit = user.permissions.includes('content:edit');
   const canPublish = user.permissions.includes('content:publish');
+  const canDelete = user.permissions.includes('content:delete');
+
+  const moveSelectedToTrash = async () => {
+    if (!data || selectedIds.length === 0 || !canDelete) return;
+    if (!window.confirm(`Move ${selectedIds.length} project(s) to the Trash? You can restore them there for 30 days.`)) return;
+
+    setBulkPending(true);
+    setNotice('');
+    setError('');
+
+    const responses = await Promise.all(
+      selectedIds.map((id) => csrfFetch(`/api/admin/portfolio/${id}`, { method: 'DELETE' }).catch(() => null))
+    );
+
+    const failed = responses.filter((response) => !response?.ok);
+    const reason = ((await failed[0]?.json().catch(() => null)) as { error?: string } | null)?.error;
+    setSelectedIds([]);
+    await loadProjects();
+    setBulkPending(false);
+
+    // After the reload, which clears earlier messages.
+    if (failed.length > 0) {
+      setNotice('');
+      setError(
+        `Moved ${selectedIds.length - failed.length}/${selectedIds.length} projects to the Trash. ${failed.length} failed.${reason ? ` ${reason}` : ''}`
+      );
+    } else {
+      setNotice(`Moved ${selectedIds.length} project(s) to the Trash.`);
+    }
+  };
 
   const applyBulkStatus = async (target: 'published' | 'draft') => {
     if (!data || selectedIds.length === 0 || !canPublish) return;
@@ -455,6 +485,7 @@ function PortfolioList({ user, onReorder }: PortfolioListProps) {
               <option value="all">All</option>
               <option value="draft">Draft</option>
               <option value="published">Published</option>
+              <option value="empty-drafts">Empty drafts</option>
             </select>
           </label>
           <label>
@@ -553,6 +584,11 @@ function PortfolioList({ user, onReorder }: PortfolioListProps) {
               >
                 Unfeature selected
               </button>
+              {canDelete ? (
+                <button type="button" disabled={bulkPending} onClick={() => void moveSelectedToTrash()}>
+                  Move to trash
+                </button>
+              ) : null}
               <button
                 type="button"
                 disabled={bulkPending}

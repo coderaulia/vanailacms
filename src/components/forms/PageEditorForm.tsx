@@ -13,6 +13,7 @@ import { AdminActionButton } from '@/components/admin/AdminActionButton';
 import { ContentRevisionPanel } from '@/components/admin/ContentRevisionPanel';
 import { MediaPickerField } from '@/components/admin/MediaPickerField';
 
+import { CommaListInput } from './CommaListInput';
 import { HomeBlockFields } from './HomeBlockFields';
 
 type PageEditorFormProps = {
@@ -107,9 +108,12 @@ function createHomeBlock(type: HomeBlockType): HomeBlock {
   } as HomeBlock;
 }
 
-function createSection(index: number): PageSection {
+function createSection(sections: PageSection[]): PageSection {
+  // After a removal the next number may be taken, and two sections with one id are removed together.
+  let number = sections.length + 1;
+  while (sections.some((section) => section.id === `section-${number}`)) number += 1;
   return {
-    id: `section-${index + 1}`,
+    id: `section-${number}`,
     heading: 'Section heading',
     body: 'Section body',
     ctaLabel: 'Learn more',
@@ -132,17 +136,6 @@ function normalizePreviewHref(page: LandingPage) {
 
 function previewModeHref(path: string) {
   return `/api/admin/preview?action=enable&path=${encodeURIComponent(path)}`;
-}
-
-function toKeywordInput(items: string[] | undefined) {
-  return (items ?? []).join(', ');
-}
-
-function fromKeywordInput(value: string) {
-  return value
-    .split(',')
-    .map((item) => item.trim().toLowerCase())
-    .filter(Boolean);
 }
 
 
@@ -218,8 +211,14 @@ export function PageEditorForm({ initialPage, canPublish = true }: PageEditorFor
       setLastSavedAt(payload.page.updatedAt);
       setAutoSaveState('idle');
 
+      const sentSlug = page.seo.slug.trim();
+      const slugChanged = page.id !== 'home' && payload.page.seo.slug !== sentSlug;
+      if (slugChanged) {
+        setNotice(`Page saved. The address "${sentSlug}" was not available, so it is now "${payload.page.seo.slug}".`);
+      }
+
       if (mode === 'manual') {
-        setNotice('Page saved');
+        if (!slugChanged) setNotice('Page saved');
         setRevisionReloadKey((current) => current + 1);
       }
 
@@ -526,7 +525,7 @@ export function PageEditorForm({ initialPage, canPublish = true }: PageEditorFor
                 <button
                   type="button"
                   className="cms-btn cms-btn-secondary"
-                  onClick={() => setPage({ ...page, sections: [...page.sections, createSection(page.sections.length)] })}
+                  onClick={() => setPage({ ...page, sections: [...page.sections, createSection(page.sections)] })}
                 >
                   Add section
                 </button>
@@ -677,17 +676,9 @@ export function PageEditorForm({ initialPage, canPublish = true }: PageEditorFor
             </label>
             <label>
               Keywords (comma separated)
-              <input
-                value={toKeywordInput(page.seo.keywords)}
-                onChange={(event) =>
-                  setPage({
-                    ...page,
-                    seo: {
-                      ...page.seo,
-                      keywords: fromKeywordInput(event.target.value)
-                    }
-                  })
-                }
+              <CommaListInput
+                value={page.seo.keywords ?? []}
+                onChange={(keywords) => setPage({ ...page, seo: { ...page.seo, keywords } })}
                 placeholder="web design, small business, cms"
               />
             </label>
@@ -789,6 +780,7 @@ export function PageEditorForm({ initialPage, canPublish = true }: PageEditorFor
                   onChange={(event) => setPage({ ...page, seo: { ...page.seo, canonical: event.target.value } })}
                   placeholder="https://example.com/..."
                 />
+                {fieldErrors['seo.canonical'] ? <span className="admin-error-text">{fieldErrors['seo.canonical']}</span> : null}
               </label>
             </div>
           </section>

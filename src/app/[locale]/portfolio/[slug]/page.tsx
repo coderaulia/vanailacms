@@ -24,10 +24,9 @@ type PortfolioDetailPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
-export async function generateStaticParams() {
-  const projects = await getPublishedPortfolioProjects();
-  return projects.map((project) => ({ slug: project.seo.slug }));
-}
+// The layout reads request headers, so this cannot be static. Without this line a site that was built before it had
+// content would answer 500 here until the next build.
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: PortfolioDetailPageProps) {
   const { locale, slug } = await params;

@@ -7,6 +7,7 @@ import {
   getPortfolioProjectById,
   updatePortfolioProject
 } from '@/features/cms/contentStore';
+import { TrashUnavailableError } from '@/features/cms/contentTrash';
 import { revalidatePublicCmsCache } from '@/features/cms/publicCache';
 import { publishStateChanged } from '@/features/cms/publicationState';
 import { validatePortfolioProject, validationFailed } from '@/features/cms/validators';
@@ -99,7 +100,15 @@ export async function DELETE(request: Request, { params }: RouteContext) {
     return NextResponse.json({ error: 'Portfolio project not found' }, { status: 404 });
   }
 
-  const removed = await deletePortfolioProject(id);
+  let removed: boolean;
+  try {
+    removed = await deletePortfolioProject(id, session.user.displayName || session.user.email);
+  } catch (error) {
+    if (error instanceof TrashUnavailableError) {
+      return NextResponse.json({ error: error.message }, { status: 503 });
+    }
+    throw error;
+  }
   if (!removed) {
     return NextResponse.json({ error: 'Portfolio project not found' }, { status: 404 });
   }

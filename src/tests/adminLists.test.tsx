@@ -27,7 +27,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/components/AdminShell', () => ({
   AdminShell: ({ children }: { children: (user: unknown) => React.ReactNode }) => (
-    <>{children({ permissions: ['content:edit', 'content:publish'] })}</>
+    <>{children({ permissions: ['content:edit', 'content:publish', 'content:delete'] })}</>
   )
 }));
 const csrfFetch = vi.hoisted(() => vi.fn());
@@ -41,8 +41,9 @@ beforeEach(() => {
   go('');
   total = 25;
   publishOk = true;
-  csrfFetch.mockImplementation(async (url: string) => {
+  csrfFetch.mockImplementation(async (url: string, init?: RequestInit) => {
     if (url.endsWith('/publish')) return { ok: publishOk };
+    if (init?.method === 'DELETE') return { ok: false, json: async () => ({ error: 'Run npm run db:migrate.' }) };
     const params = new URL(url, 'http://localhost').searchParams;
     const count = params.get('q') ? 0 : total;
     const page = Number(params.get('page'));
@@ -87,6 +88,18 @@ describe('admin posts list', () => {
     fireEvent.click(await screen.findByLabelText('Select all posts'));
     fireEvent.click(screen.getByText('Publish selected'));
     await screen.findByText('Updated 0/1 posts. 1 failed.');
+  });
+
+  it('asks before moving posts to the Trash, and says what failed', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
+    render(<AdminBlogPage />);
+    fireEvent.click(await screen.findByLabelText('Select all posts'));
+    fireEvent.click(screen.getByText('Move to trash'));
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Move 1 post(s)'));
+    expect(csrfFetch).not.toHaveBeenCalledWith(expect.anything(), { method: 'DELETE' });
+    fireEvent.click(screen.getByText('Move to trash'));
+    await screen.findByText('Moved 0/1 posts to the Trash. 1 failed. Run npm run db:migrate.');
+    confirm.mockRestore();
   });
 });
 

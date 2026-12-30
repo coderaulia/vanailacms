@@ -102,9 +102,10 @@ export async function updateBlogPost(id: string, payload: BlogPost): Promise<Blo
   return contentStore.updateBlogPost(id, payload);
 }
 
-export async function deleteBlogPost(id: string): Promise<boolean> {
+/** With a database this moves the item to the Trash; in file mode it deletes it. */
+export async function deleteBlogPost(id: string, deletedBy?: string): Promise<boolean> {
   const { contentStore } = await loadCmsStoreModules();
-  return contentStore.deleteBlogPost(id);
+  return contentStore.deleteBlogPost(id, deletedBy);
 }
 
 export async function setPostStatus(id: string, status: 'draft' | 'published'): Promise<BlogPost | null> {
@@ -154,9 +155,10 @@ export async function updatePortfolioProject(
   return contentStore.updatePortfolioProject(id, payload);
 }
 
-export async function deletePortfolioProject(id: string): Promise<boolean> {
+/** With a database this moves the item to the Trash; in file mode it deletes it. */
+export async function deletePortfolioProject(id: string, deletedBy?: string): Promise<boolean> {
   const { contentStore } = await loadCmsStoreModules();
-  return contentStore.deletePortfolioProject(id);
+  return contentStore.deletePortfolioProject(id, deletedBy);
 }
 
 export async function reorderPortfolioProjects(

@@ -265,3 +265,38 @@ export function normalizePageForWrite(
 export function blogListDate(post: Pick<BlogPost, 'publishedAt' | 'updatedAt'>) {
   return post.publishedAt || post.updatedAt;
 }
+
+const blankContent = /^(\s|&nbsp;|<\/?(p|br|div|h[1-6])\b[^>]*>)*$/i;
+
+/** A draft that was created and never filled in. */
+export function isEmptyDraftPost(post: BlogPost) {
+  return (
+    post.status === 'draft' &&
+    post.title === 'Untitled post' &&
+    !post.excerpt.trim() &&
+    !post.coverImage &&
+    !post.seo.metaDescription &&
+    blankContent.test(post.content)
+  );
+}
+
+export function isEmptyDraftProject(project: PortfolioProject) {
+  return (
+    project.status === 'draft' &&
+    project.title === 'Untitled project' &&
+    [
+      project.summary,
+      project.challenge,
+      project.solution,
+      project.outcome,
+      project.clientName,
+      project.serviceType,
+      project.industry,
+      project.projectUrl,
+      project.coverImage,
+      project.seo.metaDescription
+    ].every((value) => blankContent.test(value ?? '')) &&
+    project.gallery.length === 0 &&
+    project.tags.length === 0
+  );
+}

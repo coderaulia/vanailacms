@@ -137,7 +137,7 @@ export function ContentRevisionPanel<TPayload extends CmsRevisionPayload = CmsRe
       {revisions.length > 0 ? (
         <ul className="admin-plain-list admin-revision-list" style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
           {revisions.map((revision) => (
-            <li key={revision.id} style={{ listStyle: 'none' }}>
+            <li key={revision.id} style={{ listStyle: 'none', gridTemplateColumns: 'minmax(0, 1fr)' }}>
               <div
                 className="admin-revision-row"
                 style={{

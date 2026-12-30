@@ -50,7 +50,7 @@ function BlogList({ user }: BlogListProps) {
   const [data, setData] = useState<BlogListPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(searchParams.get('trashed') ? 'Moved to the Trash.' : '');
   const [bulkPending, setBulkPending] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
@@ -135,6 +135,36 @@ function BlogList({ user }: BlogListProps) {
   const isFiltered = Boolean(q || status !== 'all' || category);
   const selectedCount = selectedIds.length;
   const canPublish = user.permissions.includes('content:publish');
+  const canDelete = user.permissions.includes('content:delete');
+
+  const moveSelectedToTrash = async () => {
+    if (!data || selectedIds.length === 0 || !canDelete) return;
+    if (!window.confirm(`Move ${selectedIds.length} post(s) to the Trash? You can restore them there for 30 days.`)) return;
+
+    setBulkPending(true);
+    setNotice('');
+    setError('');
+
+    const responses = await Promise.all(
+      selectedIds.map((id) => csrfFetch(`/api/admin/blog/${id}`, { method: 'DELETE' }).catch(() => null))
+    );
+
+    const failed = responses.filter((response) => !response?.ok);
+    const reason = ((await failed[0]?.json().catch(() => null)) as { error?: string } | null)?.error;
+    setSelectedIds([]);
+    await loadPosts();
+    setBulkPending(false);
+
+    // After the reload, which clears earlier messages.
+    if (failed.length > 0) {
+      setNotice('');
+      setError(
+        `Moved ${selectedIds.length - failed.length}/${selectedIds.length} posts to the Trash. ${failed.length} failed.${reason ? ` ${reason}` : ''}`
+      );
+    } else {
+      setNotice(`Moved ${selectedIds.length} post(s) to the Trash.`);
+    }
+  };
 
   const applyBulkStatus = async (target: 'published' | 'draft') => {
     if (!data || selectedIds.length === 0 || !canPublish) return;
@@ -207,6 +237,7 @@ function BlogList({ user }: BlogListProps) {
               <option value="all">All</option>
               <option value="draft">Draft</option>
               <option value="published">Published</option>
+              <option value="empty-drafts">Empty drafts</option>
             </select>
           </label>
           <label>
@@ -276,6 +307,11 @@ function BlogList({ user }: BlogListProps) {
               >
                 Move selected to draft
               </button>
+              {canDelete ? (
+                <button type="button" disabled={bulkPending} onClick={() => void moveSelectedToTrash()}>
+                  Move to trash
+                </button>
+              ) : null}
               <button
                 type="button"
                 disabled={bulkPending}

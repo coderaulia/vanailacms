@@ -1,4 +1,5 @@
 import type { BlogPost, HomeBlock, LandingPage, PageSection, PortfolioProject } from '@/features/cms/types';
+import { asSafeAssetUrl, asSafeBaseUrl, asSafeHref } from '@/features/cms/validators';
 
 export type EditorValidationIssue = {
   path: string;
@@ -10,7 +11,7 @@ function isBlank(value: string | null | undefined) {
 }
 
 function hasInvalidSlugChars(value: string) {
-  return !/^[a-z0-9-\/]+$/.test(value);
+  return !/^[a-z0-9-]+$/.test(value);
 }
 
 function pushRequired(
@@ -24,6 +25,21 @@ function pushRequired(
   }
 }
 
+/** The server empties an address it does not accept, so say so before saving. */
+function pushBadAddress(
+  issues: EditorValidationIssue[],
+  path: string,
+  value: string | null | undefined,
+  title: string,
+  kind: 'link' | 'picture' | 'full' = 'link'
+) {
+  if (isBlank(value)) return;
+  const check = kind === 'link' ? asSafeHref : kind === 'picture' ? asSafeAssetUrl : asSafeBaseUrl;
+  if (check(value)) return;
+  const start = kind === 'full' ? 'https://' : '/ or https://';
+  issues.push({ path, message: `${title} must start with ${start}` });
+}
+
 function validateSeo(
   issues: EditorValidationIssue[],
   pathPrefix: string,
@@ -31,9 +47,13 @@ function validateSeo(
     metaTitle: string;
     metaDescription: string;
     slug: string;
+    canonical?: string;
+    socialImage?: string;
   },
   needsSlug = true
 ) {
+  pushBadAddress(issues, `${pathPrefix}.canonical`, seo.canonical, 'Canonical URL', 'full');
+  pushBadAddress(issues, `${pathPrefix}.socialImage`, seo.socialImage, 'Social image address', 'picture');
   pushRequired(issues, `${pathPrefix}.metaTitle`, seo.metaTitle, 'Meta title');
   pushRequired(issues, `${pathPrefix}.metaDescription`, seo.metaDescription, 'Meta description');
   if (needsSlug) pushRequired(issues, `${pathPrefix}.slug`, seo.slug, 'Slug');
@@ -41,7 +61,7 @@ function validateSeo(
   if (!isBlank(seo.slug) && hasInvalidSlugChars(seo.slug.trim())) {
     issues.push({
       path: `${pathPrefix}.slug`,
-      message: 'Slug can only contain lowercase letters, numbers, hyphens, and slashes.'
+      message: 'Slug can only contain lowercase letters, numbers, and hyphens.'
     });
   }
 }
@@ -49,7 +69,8 @@ function validateSeo(
 function validateSection(issues: EditorValidationIssue[], section: PageSection, index: number) {
   pushRequired(issues, `sections.${index}.heading`, section.heading, 'Section heading');
   pushRequired(issues, `sections.${index}.body`, section.body, 'Section body');
-
+  pushBadAddress(issues, `sections.${index}.ctaHref`, section.ctaHref, `Section ${index + 1} CTA URL`);
+  pushBadAddress(issues, `sections.${index}.mediaImage`, section.mediaImage, `Section ${index + 1} image address`, 'picture');
 }
 
 function validateSchedule(
@@ -94,6 +115,19 @@ function pushIncompleteLink(
 
 function validateHomeBlock(issues: EditorValidationIssue[], block: HomeBlock, index: number) {
   pushRequired(issues, `homeBlocks.${index}.id`, block.id, 'Block ID');
+
+  // A switched off block is saved too, so its addresses are checked as well.
+  const fields = block as unknown as Record<string, unknown>;
+  for (const [key, value] of Object.entries(fields)) {
+    const path = `homeBlocks.${index}.${key}`;
+    if (key.endsWith('Href')) pushBadAddress(issues, path, String(value ?? ''), `Block ${index + 1} link`);
+    if (key === 'mediaImage') pushBadAddress(issues, path, String(value ?? ''), `Block ${index + 1} picture address`, 'picture');
+  }
+  if (block.type === 'solutions_grid') {
+    block.items.forEach((item, itemIndex) =>
+      pushBadAddress(issues, `homeBlocks.${index}.items.${itemIndex}.ctaHref`, item.ctaHref, `Block ${index + 1} card link`)
+    );
+  }
 
   if (!block.enabled) {
     return;
@@ -252,6 +286,8 @@ export function validatePortfolioEditor(project: PortfolioProject) {
   pushRequired(issues, 'outcome', project.outcome, 'Outcome');
   pushRequired(issues, 'clientName', project.clientName, 'Client name');
   pushRequired(issues, 'serviceType', project.serviceType, 'Service type');
+  pushBadAddress(issues, 'projectUrl', project.projectUrl, 'Project URL');
+  pushBadAddress(issues, 'coverImage', project.coverImage, 'Cover image address', 'picture');
   validateSeo(issues, 'seo', project.seo);
   validateSchedule(issues, '', project);
   return issues;

@@ -23,7 +23,9 @@ import {
   normalizeSlug,
   nowIso,
   uniquePortfolioSlug,
-  uniquePostSlug
+  uniquePostSlug,
+  isEmptyDraftPost,
+  isEmptyDraftProject
 } from './storeShared';
 
 import { getDefaultContent } from './defaultContent';
@@ -228,7 +230,7 @@ export async function queryBlogPosts(input: BlogQueryInput) {
   const query = (input.q ?? '').trim().toLowerCase();
   const category = (input.category ?? '').trim().toLowerCase();
   const status =
-    input.status === 'draft' || input.status === 'published' || input.status === 'all'
+    input.status === 'draft' || input.status === 'published' || input.status === 'empty-drafts'
       ? input.status
       : 'all';
   const dateSort = input.dateSort === 'oldest' ? 'oldest' : 'newest';
@@ -244,7 +246,9 @@ export async function queryBlogPosts(input: BlogQueryInput) {
 
   let posts = content.blogPosts.filter((post) => {
     if (!input.includeDrafts && !isBlogPostLive(post)) return false;
-    if (status !== 'all' && post.status !== status) return false;
+    if (status === 'empty-drafts') {
+      if (!isEmptyDraftPost(post)) return false;
+    } else if (status !== 'all' && post.status !== status) return false;
     if (query.length > 0) {
       const haystack = `${post.title} ${post.author}`.toLowerCase();
       if (!haystack.includes(query)) return false;
@@ -422,7 +426,7 @@ export async function queryPortfolioProjects(input: PortfolioQueryInput) {
   const query = (input.q ?? '').trim().toLowerCase();
   const tag = (input.tag ?? '').trim().toLowerCase();
   const status =
-    input.status === 'draft' || input.status === 'published' || input.status === 'all'
+    input.status === 'draft' || input.status === 'published' || input.status === 'empty-drafts'
       ? input.status
       : 'all';
   const featured =
@@ -447,7 +451,9 @@ export async function queryPortfolioProjects(input: PortfolioQueryInput) {
 
   let projects = content.portfolioProjects.filter((project) => {
     if (!input.includeDrafts && !isPortfolioProjectLive(project)) return false;
-    if (status !== 'all' && project.status !== status) return false;
+    if (status === 'empty-drafts') {
+      if (!isEmptyDraftProject(project)) return false;
+    } else if (status !== 'all' && project.status !== status) return false;
     if (featured === 'featured' && !project.featured) return false;
     if (featured === 'standard' && project.featured) return false;
 

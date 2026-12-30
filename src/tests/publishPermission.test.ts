@@ -77,7 +77,25 @@ describe('publishing needs the publish permission', () => {
     expect((await blog.POST(request({ title: 'A', status: 'published' }))).status).toBe(403);
     expect((await portfolio.POST(request({ title: 'A', status: 'published' }))).status).toBe(403);
     expect((await blog.POST(request({ title: 'A' }))).status).toBe(201);
-    expect(store.createBlogPost).toHaveBeenCalledWith({ title: 'A', status: 'draft' });
+    expect(store.createBlogPost).toHaveBeenCalledWith(expect.objectContaining({ title: 'A', status: 'draft' }));
+  });
+
+  it('keeps the content of a new post and cleans it the same way as an update', async () => {
+    const blog = await import('@/app/api/admin/blog/route');
+    await blog.POST(request({ title: 'A', content: 'Text', tags: ['seo'], coverImage: 'javascript:alert(1)' }));
+    expect(store.createBlogPost).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'A', content: 'Text', tags: ['seo'], coverImage: '' })
+    );
+    await blog.POST(request({ title: 'B' }));
+    expect(store.createBlogPost.mock.lastCall?.[0].tags).toBeUndefined();
+  });
+
+  it('cleans a new project the same way as an update', async () => {
+    const portfolio = await import('@/app/api/admin/portfolio/route');
+    await portfolio.POST(request({ title: 'A', projectUrl: 'javascript:alert(1)', tags: ['Next JS'] }));
+    expect(store.createPortfolioProject).toHaveBeenCalledWith(
+      expect.objectContaining({ projectUrl: '', tags: ['next-js'], status: 'draft' })
+    );
   });
 
   it('stops an editor from publishing by restoring a published version', async () => {

@@ -1,4 +1,5 @@
 import * as contentStore from './contentStore';
+import { getTrashedContent } from './contentTrash';
 import type { MediaAsset } from './types';
 
 export type MediaUsageEntry = {
@@ -29,12 +30,17 @@ export async function getMediaUsage(mediaAsset: MediaAsset): Promise<MediaUsageE
   const assetUrl = mediaAsset.url.trim();
   if (!assetUrl) return [];
 
-  const [settings, pagesMap, posts, projects] = await Promise.all([
+  const [settings, pagesMap, livePosts, liveProjects, trash] = await Promise.all([
     contentStore.getSettings(),
     contentStore.getPages(),
     contentStore.getBlogPosts(true),
-    contentStore.getPortfolioProjects(true)
+    contentStore.getPortfolioProjects(true),
+    getTrashedContent()
   ]);
+  // A picture used by a trashed item counts as used, so a restore never comes back without it.
+  const trashed = new Set<string>([...trash.posts, ...trash.projects].map((item) => item.id));
+  const posts = [...livePosts, ...trash.posts];
+  const projects = [...liveProjects, ...trash.projects];
 
   const usages: MediaUsageEntry[] = [];
   const usageKeys = new Set<string>();
@@ -44,7 +50,9 @@ export async function getMediaUsage(mediaAsset: MediaAsset): Promise<MediaUsageE
     const key = `${entry.entityType}:${entry.entityId}:${entry.field}`;
     if (usageKeys.has(key)) return;
     usageKeys.add(key);
-    usages.push(entry);
+    usages.push(
+      trashed.has(entry.entityId) ? { ...entry, label: `${entry.label} (in Trash)`, href: '/admin/trash' } : entry
+    );
   };
 
   if (settings.branding.headerLogo === assetUrl) {

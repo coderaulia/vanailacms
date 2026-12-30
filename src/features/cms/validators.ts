@@ -138,7 +138,7 @@ const isSafeAbsoluteUrl = (value: string, allowedProtocols: string[]) => {
   }
 };
 
-const asSafeHref = (value: unknown) => {
+export const asSafeHref = (value: unknown) => {
   const trimmed = asString(value).trim();
   if (!trimmed) return '';
   if (trimmed.includes('\0') || trimmed.includes('%00')) return '';
@@ -147,14 +147,14 @@ const asSafeHref = (value: unknown) => {
   return isSafeAbsoluteUrl(trimmed, ['http:', 'https:', 'mailto:', 'tel:']) ? trimmed : '';
 };
 
-const asSafeAssetUrl = (value: unknown) => {
+export const asSafeAssetUrl = (value: unknown) => {
   const trimmed = asString(value).trim();
   if (!trimmed) return '';
   if (trimmed.startsWith('/')) return trimmed.startsWith('//') ? '' : trimmed;
   return isSafeAbsoluteUrl(trimmed, ['http:', 'https:']) ? trimmed : '';
 };
 
-const asSafeBaseUrl = (value: unknown) => {
+export const asSafeBaseUrl = (value: unknown) => {
   const trimmed = asString(value).trim();
   return isSafeAbsoluteUrl(trimmed, ['http:', 'https:']) ? trimmed : '';
 };
