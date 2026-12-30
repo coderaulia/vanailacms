@@ -107,7 +107,8 @@ const quickActions = [
     href: '/admin/contact-submissions',
     label: 'Review Leads',
     desc: 'Inquiries & form submissions',
-    icon: Inbox
+    icon: Inbox,
+    permission: 'content:read'
   },
   {
     href: '/admin/media',

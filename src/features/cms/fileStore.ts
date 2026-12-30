@@ -15,6 +15,7 @@ import {
   isPortfolioProjectLive
 } from './publicationState';
 import {
+  blogListDate,
   compareByPublishedAtDesc,
   mergeWithDefaults,
   normalizePageForWrite,
@@ -269,8 +270,8 @@ export async function queryBlogPosts(input: BlogQueryInput) {
   });
 
   posts = posts.sort((a, b) => {
-    if (dateSort === 'oldest') return a.updatedAt > b.updatedAt ? 1 : -1;
-    return a.updatedAt < b.updatedAt ? 1 : -1;
+    const order = blogListDate(a) > blogListDate(b) ? 1 : -1;
+    return dateSort === 'oldest' ? order : -order;
   });
 
   const total = posts.length;
@@ -428,7 +429,7 @@ export async function queryPortfolioProjects(input: PortfolioQueryInput) {
     input.featured === 'featured' || input.featured === 'standard' || input.featured === 'all'
       ? input.featured
       : 'all';
-  const dateSort = input.dateSort === 'oldest' ? 'oldest' : 'newest';
+  const dateSort = input.dateSort === 'oldest' || input.dateSort === 'newest' ? input.dateSort : 'manual';
   const page = Number.isFinite(input.page) && (input.page ?? 0) > 0 ? Number(input.page) : 1;
   const pageSize =
     Number.isFinite(input.pageSize) && (input.pageSize ?? 0) > 0
@@ -464,8 +465,10 @@ export async function queryPortfolioProjects(input: PortfolioQueryInput) {
   });
 
   projects = projects.sort((a, b) => {
-    if (a.featured !== b.featured) return a.featured ? -1 : 1;
-    if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+    if (dateSort === 'manual') {
+      if (a.featured !== b.featured) return a.featured ? -1 : 1;
+      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+    }
     if (dateSort === 'oldest') return a.updatedAt > b.updatedAt ? 1 : -1;
     return a.updatedAt < b.updatedAt ? 1 : -1;
   });

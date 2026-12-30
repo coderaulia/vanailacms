@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const status = (searchParams.get('status') ?? 'all') as 'all' | 'draft' | 'published';
   const tag = searchParams.get('tag') ?? undefined;
   const featured = (searchParams.get('featured') ?? 'all') as 'all' | 'featured' | 'standard';
-  const dateSort = (searchParams.get('dateSort') ?? 'newest') as 'newest' | 'oldest';
+  const dateSort = (searchParams.get('dateSort') ?? 'manual') as 'manual' | 'newest' | 'oldest';
   const page = Number(searchParams.get('page') ?? '1');
   const pageSize = Number(searchParams.get('pageSize') ?? '10');
 

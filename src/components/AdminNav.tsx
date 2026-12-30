@@ -53,7 +53,7 @@ const coreLinks: NavItem[] = [
 const siteManagementLinks: NavItem[] = [
   { href: '/admin/data', label: 'Data & Backup', icon: Database, permission: 'data:manage' },
   { href: '/admin/settings', label: 'Settings', icon: Settings, permission: 'settings:edit' },
-  { href: '/admin/contact-submissions', label: 'Contact Leads', icon: Inbox },
+  { href: '/admin/contact-submissions', label: 'Contact Leads', icon: Inbox, permission: 'content:read' },
   { href: '/admin/categories', label: 'Categories', icon: Tags, permission: 'taxonomy:edit' },
   { href: '/admin/media', label: 'Media Library', icon: ImageIcon, permission: 'media:edit' },
   { href: '/admin/team', label: 'Team', icon: Users, permission: 'team:manage' },

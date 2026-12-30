@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Plus } from 'lucide-react';
@@ -11,6 +11,7 @@ import { AdminPostsTable } from '@/components/admin/AdminPostsTable';
 import type { AdminSessionUser } from '@/features/cms/adminTypes';
 import type { BlogPost } from '@/features/cms/types';
 import { csrfFetch } from '@/lib/clientCsrf';
+import { useListUrl } from '@/lib/useListUrl';
 import { AdminLoading } from '@/components/admin/AdminLoading';
 
 type BlogListPayload = {
@@ -35,8 +36,6 @@ type BlogListProps = {
 
 function BlogList({ user }: BlogListProps) {
   const searchParams = useSearchParams();
-  const pathname = usePathname();
-  const router = useRouter();
 
   const [q, setQ] = useState(searchParams.get('q') ?? '');
   // What is in the search box. It becomes the search itself after a short pause in typing.
@@ -55,7 +54,7 @@ function BlogList({ user }: BlogListProps) {
   const [bulkPending, setBulkPending] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  useEffect(() => {
+  const urlQuery = useMemo(() => {
     const params = new URLSearchParams();
     if (q) params.set('q', q);
     if (status !== 'all') params.set('status', status);
@@ -63,9 +62,18 @@ function BlogList({ user }: BlogListProps) {
     if (dateSort !== 'newest') params.set('dateSort', dateSort);
     if (page !== 1) params.set('page', String(page));
     if (pageSize !== 10) params.set('pageSize', String(pageSize));
-    const next = params.toString();
-    router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
-  }, [q, status, category, dateSort, page, pageSize, pathname, router]);
+    return params.toString();
+  }, [q, status, category, dateSort, page, pageSize]);
+
+  useListUrl(urlQuery, (params) => {
+    setQ(params.get('q') ?? '');
+    setSearchText(params.get('q') ?? '');
+    setStatus(params.get('status') ?? 'all');
+    setCategory(params.get('category') ?? '');
+    setDateSort(params.get('dateSort') ?? 'newest');
+    setPage(parsePositiveInt(params.get('page'), 1));
+    setPageSize(parsePositiveInt(params.get('pageSize'), 10));
+  });
 
   useEffect(() => {
     if (searchText === q) return;
@@ -119,6 +127,12 @@ function BlogList({ user }: BlogListProps) {
     return Math.max(1, Math.ceil(data.meta.total / data.meta.pageSize));
   }, [data]);
 
+  // The last page can disappear, for example after its items were published while filtering on drafts.
+  useEffect(() => {
+    if (data && !loading && page > totalPages) setPage(totalPages);
+  }, [data, loading, page, totalPages]);
+
+  const isFiltered = Boolean(q || status !== 'all' || category);
   const selectedCount = selectedIds.length;
   const canPublish = user.permissions.includes('content:publish');
 
@@ -134,21 +148,22 @@ function BlogList({ user }: BlogListProps) {
       selectedIds.map((id) =>
         csrfFetch(`/api/admin/blog/${id}/${suffix}`, {
           method: 'POST'
-        })
+        }).catch(() => null)
       )
     );
 
-    const failed = responses.filter((response) => !response.ok).length;
+    const failed = responses.filter((response) => !response?.ok).length;
 
+    setSelectedIds([]);
+    await loadPosts();
+    setBulkPending(false);
+
+    // After the reload, which clears earlier messages.
     if (failed > 0) {
       setError(`Updated ${selectedIds.length - failed}/${selectedIds.length} posts. ${failed} failed.`);
     } else {
       setNotice(`Updated ${selectedIds.length} post(s) to ${target}.`);
     }
-
-    setSelectedIds([]);
-    setBulkPending(false);
-    await loadPosts();
   };
 
   if (loading && !data) return <AdminLoading label="Loading posts..." />;
@@ -157,7 +172,7 @@ function BlogList({ user }: BlogListProps) {
 
   return (
     <div className="admin-form-wrap">
-      {data.meta.total === 0 ? (
+      {data.meta.total === 0 && !isFiltered && !loading ? (
         <section className="admin-card admin-empty-state">
           <h2>Start the blog workflow</h2>
           <p className="admin-subtle">Create the first post, assign categories, and use draft preview before publishing client-facing content.</p>

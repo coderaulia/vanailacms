@@ -260,3 +260,8 @@ export function normalizePageForWrite(
     updatedAt: nowIso()
   };
 }
+
+/** The date the admin sorts posts by: when it was published, or last changed for a draft that never was. */
+export function blogListDate(post: Pick<BlogPost, 'publishedAt' | 'updatedAt'>) {
+  return post.publishedAt || post.updatedAt;
+}

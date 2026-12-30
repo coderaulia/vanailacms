@@ -14,7 +14,8 @@ export type PortfolioQueryInput = {
   status?: 'all' | 'draft' | 'published';
   tag?: string;
   featured?: 'all' | 'featured' | 'standard';
-  dateSort?: 'newest' | 'oldest';
+  /** 'manual': featured first, then the saved order, as on the public site. */
+  dateSort?: 'manual' | 'newest' | 'oldest';
   page?: number;
   pageSize?: number;
 };

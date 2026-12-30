@@ -39,6 +39,7 @@ import {
   isPortfolioProjectLive
 } from './publicationState';
 import {
+  blogListDate,
   mergeWithDefaults,
   normalizePageForWrite,
   compareByPublishedAtDesc,
@@ -931,13 +932,14 @@ export async function queryBlogPosts(input: BlogQueryInput) {
       }
 
       const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-      const orderClause = dateSort === 'oldest' ? asc(blogPostsTable.updatedAt) : desc(blogPostsTable.updatedAt);
+      const listDate = sql`coalesce(${blogPostsTable.publishedAt}, ${blogPostsTable.updatedAt})`;
+      const orderClause = dateSort === 'oldest' ? asc(listDate) : desc(listDate);
       const offset = (page - 1) * pageSize;
 
       const [countResult, categoryRows, rows] = await Promise.all([
         db.select({ total: sql<number>`count(*)` }).from(blogPostsTable).where(whereClause),
         db.select({ slug: categoriesTable.slug }).from(categoriesTable).orderBy(asc(categoriesTable.slug)),
-        db.select().from(blogPostsTable).where(whereClause).orderBy(orderClause).limit(pageSize).offset(offset)
+        db.select().from(blogPostsTable).where(whereClause).orderBy(orderClause, asc(blogPostsTable.id)).limit(pageSize).offset(offset)
       ]);
 
       const total = Number(countResult[0]?.total ?? 0);
@@ -969,8 +971,8 @@ export async function queryBlogPosts(input: BlogQueryInput) {
       });
 
       filtered = filtered.sort((a, b) => {
-        if (dateSort === 'oldest') return a.updatedAt > b.updatedAt ? 1 : -1;
-        return a.updatedAt < b.updatedAt ? 1 : -1;
+        const order = blogListDate(a) > blogListDate(b) ? 1 : -1;
+        return dateSort === 'oldest' ? order : -order;
       });
 
       const total = filtered.length;
@@ -1139,7 +1141,7 @@ export async function queryPortfolioProjects(input: PortfolioQueryInput) {
     input.featured === 'featured' || input.featured === 'standard' || input.featured === 'all'
       ? input.featured
       : 'all';
-  const dateSort = input.dateSort === 'oldest' ? 'oldest' : 'newest';
+  const dateSort = input.dateSort === 'oldest' || input.dateSort === 'newest' ? input.dateSort : 'manual';
   const page = Number.isFinite(input.page) && (input.page ?? 0) > 0 ? Number(input.page) : 1;
   const pageSize =
     Number.isFinite(input.pageSize) && (input.pageSize ?? 0) > 0
@@ -1207,9 +1209,11 @@ export async function queryPortfolioProjects(input: PortfolioQueryInput) {
 
               const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
               const orderClause = [
-                desc(portfolioProjectsTable.featured),
-                asc(portfolioProjectsTable.sortOrder),
-                dateSort === 'oldest' ? asc(portfolioProjectsTable.updatedAt) : desc(portfolioProjectsTable.updatedAt)
+                ...(dateSort === 'manual'
+                  ? [desc(portfolioProjectsTable.featured), asc(portfolioProjectsTable.sortOrder)]
+                  : []),
+                dateSort === 'oldest' ? asc(portfolioProjectsTable.updatedAt) : desc(portfolioProjectsTable.updatedAt),
+                asc(portfolioProjectsTable.id)
               ];
               const offset = (page - 1) * pageSize;
 
@@ -1243,7 +1247,7 @@ function inMemoryQueryPortfolio(
     tag: string;
     status: 'all' | 'draft' | 'published';
     featured: 'all' | 'featured' | 'standard';
-    dateSort: 'newest' | 'oldest';
+    dateSort: 'manual' | 'newest' | 'oldest';
     page: number;
     pageSize: number;
     includeDrafts: boolean;
@@ -1269,8 +1273,10 @@ function inMemoryQueryPortfolio(
   });
 
   filtered = filtered.sort((a, b) => {
-    if (a.featured !== b.featured) return a.featured ? -1 : 1;
-    if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+    if (dateSort === 'manual') {
+      if (a.featured !== b.featured) return a.featured ? -1 : 1;
+      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+    }
     if (dateSort === 'oldest') return a.updatedAt > b.updatedAt ? 1 : -1;
     return a.updatedAt < b.updatedAt ? 1 : -1;
   });
