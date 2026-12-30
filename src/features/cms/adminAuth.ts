@@ -673,6 +673,11 @@ export async function assertAdminPermission(
   return { session };
 }
 
+export async function isOwnPassword(userId: string, password: string) {
+  const user = await findAdminUserById(userId);
+  return Boolean(user && (await verifyPassword(normalize(password), user.passwordHash)));
+}
+
 /** The password was right, but the account also needs a code. */
 export class TwoFactorRequiredError extends Error {
   constructor(readonly codeRejected: boolean) {

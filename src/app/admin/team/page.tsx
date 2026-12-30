@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Clock, KeyRound, PenSquare, Search, Shield, Trash2, UserPlus, Users } from 'lucide-react';
+import { Clock, KeyRound, PenSquare, Search, Shield, ShieldOff, Trash2, UserPlus, Users } from 'lucide-react';
 
 import { AdminShell } from '@/components/AdminShell';
 import { formatAdminRoleLabel, permissionsForRole } from '@/features/cms/adminPermissions';
+import type { AdminTeamListMember } from '@/features/cms/adminTeam';
 import type { AdminTeamMember, AdminSessionUser } from '@/features/cms/adminTypes';
 import { csrfFetch } from '@/lib/clientCsrf';
 
@@ -13,7 +14,7 @@ import { AdminLoading } from '@/components/admin/AdminLoading';
 
 type TeamResponse = {
   available: boolean;
-  members: AdminTeamMember[];
+  members: AdminTeamListMember[];
 };
 
 type TeamMemberForm = {
@@ -39,7 +40,7 @@ type TeamManagerProps = {
 };
 
 function TeamManager({ user }: TeamManagerProps) {
-  const [members, setMembers] = useState<AdminTeamMember[]>([]);
+  const [members, setMembers] = useState<AdminTeamListMember[]>([]);
   const [form, setForm] = useState<TeamMemberForm>(emptyForm);
   const [query, setQuery] = useState('');
   const [available, setAvailable] = useState(true);
@@ -213,6 +214,29 @@ function TeamManager({ user }: TeamManagerProps) {
     }
 
     setNotice('Team member deleted successfully.');
+    await load();
+  };
+
+  const handleResetTwoFactor = async (member: AdminTeamListMember) => {
+    if (
+      !confirm(
+        `Reset two-step login for ${member.displayName}? They will sign in with only their password until they set it up again.`
+      )
+    )
+      return;
+
+    setError('');
+    setNotice('');
+
+    const response = await csrfFetch(`/api/admin/team/${member.id}/two-factor`, { method: 'DELETE' });
+
+    if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      setError(body?.error || 'Failed to reset two-step login.');
+      return;
+    }
+
+    setNotice(`Two-step login was reset for ${member.displayName}.`);
     await load();
   };
 
@@ -425,9 +449,18 @@ function TeamManager({ user }: TeamManagerProps) {
                         </div>
                       </td>
                       <td data-label="Role">
-                        <span className="admin-chip admin-chip-muted text-[10px] whitespace-nowrap">
-                          {formatAdminRoleLabel(member.role)}
-                        </span>
+                        <div className="flex flex-col items-start gap-1">
+                          <span className="admin-chip admin-chip-muted text-[10px] whitespace-nowrap">
+                            {formatAdminRoleLabel(member.role)}
+                          </span>
+                          <span
+                            className={`admin-chip text-[10px] whitespace-nowrap ${
+                              member.twoFactorEnabled ? 'admin-chip-success' : 'admin-chip-muted'
+                            }`}
+                          >
+                            Two-step {member.twoFactorEnabled ? 'on' : 'off'}
+                          </span>
+                        </div>
                       </td>
                       <td data-label="Last active" className="text-slate-600 text-xs whitespace-nowrap">
                         <div className="flex items-center gap-1 text-[11px]">
@@ -449,6 +482,17 @@ function TeamManager({ user }: TeamManagerProps) {
                             <PenSquare className="w-3 h-3" />
                             <span>{isSelected ? 'Editing' : 'Edit'}</span>
                           </button>
+                          {member.twoFactorEnabled && !isMe ? (
+                            <button
+                              type="button"
+                              onClick={() => void handleResetTwoFactor(member)}
+                              className="p-1 text-slate-400 hover:text-amber-700 rounded transition-colors"
+                              title="Reset two-step login"
+                              aria-label="Reset two-step login"
+                            >
+                              <ShieldOff className="w-3.5 h-3.5" />
+                            </button>
+                          ) : null}
                           <button
                             type="button"
                             disabled={isMe}

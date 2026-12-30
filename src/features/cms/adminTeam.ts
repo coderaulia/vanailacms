@@ -1,18 +1,26 @@
 import { randomUUID } from 'node:crypto';
 
-import { eq } from 'drizzle-orm';
+import { eq, isNotNull } from 'drizzle-orm';
 
 import { getDb } from '@/db/client';
-import { adminSessionsTable, adminUsersTable } from '@/db/schema';
+import {
+  adminPasswordResetsTable,
+  adminSessionsTable,
+  adminTwoFactorTable,
+  adminUsersTable
+} from '@/db/schema';
 import { env } from '@/services/env';
 
 import { hashAdminPassword } from './adminAuth';
 import { normalizeAdminRole, permissionsForRole } from './adminPermissions';
 import type { AdminTeamMember } from './adminTypes';
 import { nowIso } from './storeShared';
+import { isMissingTableError, isTwoFactorEnabled, removeTwoFactor } from './twoFactor';
 import type { AdminRole } from './types';
 
 type AdminUserRow = typeof adminUsersTable.$inferSelect;
+
+export type AdminTeamListMember = AdminTeamMember & { twoFactorEnabled: boolean };
 
 export class AdminTeamError extends Error {
   status: number;
@@ -91,13 +99,31 @@ function assertRole(value: string | null | undefined): AdminRole {
   return normalized;
 }
 
-export async function listAdminTeamMembers(): Promise<AdminTeamMember[]> {
+/** For tables that an install may not have yet: with no table there is nothing to do. */
+async function ifTableExists<T>(query: PromiseLike<T>, fallback: T): Promise<T> {
+  try {
+    return await query;
+  } catch (error) {
+    if (isMissingTableError(error)) return fallback;
+    throw error;
+  }
+}
+
+export async function listAdminTeamMembers(): Promise<AdminTeamListMember[]> {
   assertDatabaseMode();
   const rows = await getDb().select().from(adminUsersTable);
+  const twoFactorRows = await ifTableExists(
+    getDb()
+      .select({ userId: adminTwoFactorTable.userId })
+      .from(adminTwoFactorTable)
+      .where(isNotNull(adminTwoFactorTable.enabledAt)),
+    []
+  );
+  const withTwoFactor = new Set(twoFactorRows.map((row) => row.userId));
   return rows
     .slice()
     .sort((left, right) => left.displayName.localeCompare(right.displayName) || left.email.localeCompare(right.email))
-    .map(mapAdminTeamMember);
+    .map((row) => ({ ...mapAdminTeamMember(row), twoFactorEnabled: withTwoFactor.has(row.id) }));
 }
 
 export async function createAdminTeamMember(input: {
@@ -188,6 +214,11 @@ export async function updateAdminTeamMember(
   }
 
   await getDb().update(adminUsersTable).set(updates).where(eq(adminUsersTable.id, id));
+  if (password) {
+    // A new password ends what the old one opened: reset links, and sessions other than your own.
+    await ifTableExists(getDb().delete(adminPasswordResetsTable).where(eq(adminPasswordResetsTable.userId, id)), null);
+    if (actorUserId !== id) await getDb().delete(adminSessionsTable).where(eq(adminSessionsTable.userId, id));
+  }
   return mapAdminTeamMember({
     ...existing,
     ...updates
@@ -214,6 +245,30 @@ export async function deleteAdminTeamMember(id: string, actorUserId?: string | n
   }
 
   await getDb().delete(adminSessionsTable).where(eq(adminSessionsTable.userId, id));
+  await ifTableExists(getDb().delete(adminTwoFactorTable).where(eq(adminTwoFactorTable.userId, id)), null);
+  await ifTableExists(getDb().delete(adminPasswordResetsTable).where(eq(adminPasswordResetsTable.userId, id)), null);
   await getDb().delete(adminUsersTable).where(eq(adminUsersTable.id, id));
+  return mapAdminTeamMember(existing);
+}
+
+/** For someone who lost their phone. */
+export async function resetAdminTeamMemberTwoFactor(id: string, actorUserId: string) {
+  assertDatabaseMode();
+
+  const existing = await findAdminUserById(id);
+  if (!existing) {
+    throw new AdminTeamError('Admin user not found.', 404);
+  }
+
+  // Turning off your own needs a code, on the Login Security page.
+  if (actorUserId === id) {
+    throw new AdminTeamError('Turn off your own two-step login on the Login Security page.', 409);
+  }
+
+  if (!(await isTwoFactorEnabled(id))) {
+    throw new AdminTeamError('This person does not have two-step login on.', 409);
+  }
+
+  await removeTwoFactor(id);
   return mapAdminTeamMember(existing);
 }
