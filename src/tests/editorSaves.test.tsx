@@ -58,6 +58,11 @@ describe('BlogEditorForm saves', () => {
         server = JSON.parse(String(init.body)) as BlogPost;
         return json({ post: server });
       }
+      if (init?.method === 'POST' && url === '/api/admin/blog') {
+        calls.push('create');
+        server = { ...(JSON.parse(String(init.body)) as BlogPost), id: 'new-1' };
+        return json({ post: server });
+      }
       if (url.endsWith('/publish')) {
         calls.push('publish');
         server = { ...server, status: 'published' };
@@ -90,5 +95,20 @@ describe('BlogEditorForm saves', () => {
     await waitFor(() => expect(screen.getByText('Post published')).toBeInTheDocument());
     expect(calls).toEqual(['save', 'publish']);
     expect(title).toHaveValue('New title');
+  });
+
+  it('creates a new post on the first save, not before', async () => {
+    const blank = { ...post, id: '', title: '', updatedAt: '', seo: { ...post.seo, slug: '', metaTitle: '' } };
+    render(<BlogEditorForm initialPost={blank} isNew />);
+    await waitFor(() => expect(csrfFetch).toHaveBeenCalled());
+    expect(calls).toEqual([]);
+    expect(screen.queryByText('Delete post')).toBeNull();
+
+    fireEvent.change(screen.getByPlaceholderText('Enter post title...'), { target: { value: 'Hello world' } });
+    fireEvent.click(screen.getByRole('button', { name: /save post/i }));
+    await screen.findByText('Post saved');
+    expect(calls).toEqual(['create']);
+    expect(window.location.pathname).toBe('/admin/blog/new-1');
+    expect(screen.getByText('Delete post')).toBeInTheDocument();
   });
 });

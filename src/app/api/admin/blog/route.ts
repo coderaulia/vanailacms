@@ -4,6 +4,7 @@ import { assertAdminPermission, getAdminSession, logAdminAuditEvent } from '@/fe
 import { createBlogPost, queryBlogPosts } from '@/features/cms/contentStore';
 import { revalidateBlogCache } from '@/features/cms/publicCache';
 import { getViewCountsForPaths } from '@/features/cms/analyticsStore';
+import { captureContentRevision } from '@/features/cms/contentRevisions';
 import { hasAdminPermission } from '@/features/cms/adminPermissions';
 import { publishStateChanged } from '@/features/cms/publicationState';
 import type { BlogPost } from '@/features/cms/types';
@@ -54,6 +55,17 @@ export async function POST(request: Request) {
   const post = await createBlogPost(canPublish ? payload ?? {} : { ...payload, status: 'draft' });
 
   try {
+    if ((request.headers.get('x-cms-save-mode') ?? 'manual').trim().toLowerCase() !== 'autosave') {
+      await captureContentRevision({
+        entityType: 'blog_post',
+        entityId: post.id,
+        label: 'Created post',
+        payload: post,
+        userId: session.user.id,
+        userDisplayName: session.user.displayName ?? null
+      });
+    }
+
     await logAdminAuditEvent(request, {
       action: 'blog.create',
       entityType: 'blog_post',

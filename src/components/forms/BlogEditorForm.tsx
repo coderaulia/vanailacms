@@ -93,7 +93,7 @@ export function BlogEditorForm({
   const [globalOgImage, setGlobalOgImage] = useState('');
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
-  const [lastSavedAt, setLastSavedAt] = useState<string | null>(initialPost.updatedAt ?? null);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(initialPost.updatedAt || null);
   const [autoSaveState, setAutoSaveState] = useState<AutoSaveState>('idle');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
@@ -105,7 +105,7 @@ export function BlogEditorForm({
   useEffect(() => {
     setPost(initialPost);
     setBaseline(initialPost);
-    setLastSavedAt(initialPost.updatedAt ?? null);
+    setLastSavedAt(initialPost.updatedAt || null);
     setAutoSaveState('idle');
     setShowDeleteConfirm(false);
     setDeleteConfirmText('');
@@ -144,6 +144,8 @@ export function BlogEditorForm({
     if (!slugTouched) {
       next.seo = { ...post.seo, slug: normalizeSlug(title) };
     }
+    // Until someone writes their own, a new post's meta title follows the title.
+    if (isNew && post.seo.metaTitle === post.title) next.seo = { ...next.seo, metaTitle: title };
     setPost(next);
   };
 
@@ -176,8 +178,8 @@ export function BlogEditorForm({
       if (mode === 'autosave') setAutoSaveState('saving');
       setNotice('');
 
-      const response = await csrfFetch(`/api/admin/blog/${post.id}`, {
-        method: 'PUT',
+      const response = await csrfFetch(post.id ? `/api/admin/blog/${post.id}` : '/api/admin/blog', {
+        method: post.id ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json', 'x-cms-save-mode': mode },
         body: JSON.stringify(post)
       }).catch(() => null);
@@ -199,7 +201,10 @@ export function BlogEditorForm({
         setRevisionReloadKey((c) => c + 1);
       }
       // Only the address changes: loading the edit page would drop text typed during the save.
-      if (isNew) window.history.replaceState(null, '', `/admin/blog/${payload.post.id}`);
+      if (isNew) {
+        setSlugTouched(true);
+        window.history.replaceState(null, '', `/admin/blog/${payload.post.id}`);
+      }
       return payload.post;
     },
     [canSave, isDirty, isNew, post, validationIssues.length]
@@ -208,7 +213,7 @@ export function BlogEditorForm({
   const changeStatus = async (action: 'publish' | 'unpublish') => {
     setNotice('');
     // Publishing saves open edits first. Moving to draft keeps them on screen as unsaved.
-    const before = action === 'publish' && isDirty ? await savePost('manual') : baseline;
+    const before = action === 'publish' && (isDirty || !post.id) ? await savePost('manual') : baseline;
     if (!before) return;
 
     setSaving(true);
@@ -276,13 +281,15 @@ export function BlogEditorForm({
             </p>
           </div>
           <div className="admin-actions">
-            <span className={`admin-chip ${isDirty ? 'admin-chip-warning' : 'admin-chip-success'}`}>
-              {isDirty ? 'Unsaved changes' : 'Saved'}
+            <span className={`admin-chip ${isDirty || !post.id ? 'admin-chip-warning' : 'admin-chip-success'}`}>
+              {!post.id ? 'Not saved yet' : isDirty ? 'Unsaved changes' : 'Saved'}
             </span>
             {!canSave ? <span className="admin-chip admin-chip-warning">Validation required</span> : null}
-            <AdminActionButton href={previewModePath} icon="visibility" rel="noreferrer" target="_blank" variant="secondary">
-              Open preview
-            </AdminActionButton>
+            {post.id ? (
+              <AdminActionButton href={previewModePath} icon="visibility" rel="noreferrer" target="_blank" variant="secondary">
+                Open preview
+              </AdminActionButton>
+            ) : null}
             <AdminActionButton icon="sync_alt" variant="ghost" disabled={!isDirty || saving} onClick={() => setPost(baseline)}>
               Reset edits
             </AdminActionButton>
@@ -298,7 +305,7 @@ export function BlogEditorForm({
             ) : (
               <span className="admin-chip admin-chip-muted">No publish access</span>
             )}
-            {canDelete ? (
+            {canDelete && post.id ? (
               <AdminActionButton
                 icon={showDeleteConfirm ? 'close' : 'delete'}
                 variant="danger"

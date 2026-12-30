@@ -82,6 +82,15 @@ export function AdminShell({ title, description, actions, children }: AdminShell
     setMobileNavOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileNavOpen(false);
+    };
+    window.addEventListener('keydown', onKeydown);
+    return () => window.removeEventListener('keydown', onKeydown);
+  }, [mobileNavOpen]);
+
   const breadcrumbs = useMemo(() => {
     const segments = pathname.split('/').filter(Boolean);
     if (segments.length === 0 || (segments.length === 1 && segments[0] === 'admin')) {
@@ -106,6 +115,7 @@ export function AdminShell({ title, description, actions, children }: AdminShell
       analytics: 'Analytics',
       audit: 'Audit Log',
       manual: 'Manual',
+      onboarding: 'Setup Guide',
       'link-checker': 'Link Checker',
       redirects: 'Redirects',
       new: 'New',

@@ -82,7 +82,7 @@ export function PortfolioEditorForm({
   const [baseline, setBaseline] = useState(normalizeProjectShape(initialProject));
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
-  const [lastSavedAt, setLastSavedAt] = useState<string | null>(initialProject.updatedAt ?? null);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(initialProject.updatedAt || null);
   const [revisionReloadKey, setRevisionReloadKey] = useState(0);
   const [serviceOptions, setServiceOptions] = useState<ServiceOption[]>(fallbackServiceOptions);
   const [slugTouched, setSlugTouched] = useState(!isNew);
@@ -92,7 +92,7 @@ export function PortfolioEditorForm({
     const normalized = normalizeProjectShape(initialProject);
     setProject(normalized);
     setBaseline(normalized);
-    setLastSavedAt(initialProject.updatedAt ?? null);
+    setLastSavedAt(initialProject.updatedAt || null);
     setSlugTouched(!isNew);
   }, [initialProject, isNew]);
 
@@ -134,6 +134,8 @@ export function PortfolioEditorForm({
   const handleTitleChange = (title: string) => {
     const next: PortfolioProject = { ...project, title };
     if (!slugTouched) next.seo = { ...project.seo, slug: normalizeSlug(title) };
+    // Until someone writes their own, a new project's meta title follows the title.
+    if (isNew && project.seo.metaTitle === project.title) next.seo = { ...next.seo, metaTitle: title };
     setProject(next);
   };
 
@@ -151,8 +153,8 @@ export function PortfolioEditorForm({
     setSaving(true);
     setNotice('');
 
-    const response = await csrfFetch(`/api/admin/portfolio/${project.id}`, {
-      method: 'PUT',
+    const response = await csrfFetch(project.id ? `/api/admin/portfolio/${project.id}` : '/api/admin/portfolio', {
+      method: project.id ? 'PUT' : 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-cms-save-mode': 'manual'
@@ -176,6 +178,7 @@ export function PortfolioEditorForm({
     setRevisionReloadKey((current) => current + 1);
 
     if (isNew) {
+      setSlugTouched(true);
       // Only the address changes: loading the edit page would drop text typed during the save.
       window.history.replaceState(null, '', `/admin/portfolio/${normalized.id}`);
     }
@@ -185,7 +188,7 @@ export function PortfolioEditorForm({
   const changeStatus = async (action: 'publish' | 'unpublish') => {
     setNotice('');
     // Publishing saves open edits first. Moving to draft keeps them on screen as unsaved.
-    const before = action === 'publish' && isDirty ? await saveProject() : baseline;
+    const before = action === 'publish' && (isDirty || !project.id) ? await saveProject() : baseline;
     if (!before) return;
 
     setSaving(true);
@@ -264,13 +267,15 @@ export function PortfolioEditorForm({
             </p>
           </div>
           <div className="admin-actions">
-            <span className={`admin-chip ${isDirty ? 'admin-chip-warning' : 'admin-chip-success'}`}>
-              {isDirty ? 'Unsaved changes' : 'Saved'}
+            <span className={`admin-chip ${isDirty || !project.id ? 'admin-chip-warning' : 'admin-chip-success'}`}>
+              {!project.id ? 'Not saved yet' : isDirty ? 'Unsaved changes' : 'Saved'}
             </span>
             {!canSave ? <span className="admin-chip admin-chip-warning">Validation required</span> : null}
-            <AdminActionButton href={previewModePath} icon="visibility" rel="noreferrer" target="_blank" variant="secondary">
-              Open preview
-            </AdminActionButton>
+            {project.id ? (
+              <AdminActionButton href={previewModePath} icon="visibility" rel="noreferrer" target="_blank" variant="secondary">
+                Open preview
+              </AdminActionButton>
+            ) : null}
             <AdminActionButton icon="sync_alt" variant="ghost" disabled={!isDirty || saving} onClick={() => setProject(baseline)}>
               Reset edits
             </AdminActionButton>
@@ -290,7 +295,7 @@ export function PortfolioEditorForm({
             ) : (
               <span className="admin-chip admin-chip-muted">No publish access</span>
             )}
-            {canDelete ? (
+            {canDelete && project.id ? (
               <AdminActionButton icon="delete" variant="danger" onClick={deleteProject}>
                 Delete project
               </AdminActionButton>

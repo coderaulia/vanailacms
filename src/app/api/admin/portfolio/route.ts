@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { assertAdminPermission, assertAdminRequest, logAdminAuditEvent } from '@/features/cms/adminAuth';
 import { createPortfolioProject, queryPortfolioProjects } from '@/features/cms/contentStore';
 import { revalidatePublicCmsCache } from '@/features/cms/publicCache';
+import { captureContentRevision } from '@/features/cms/contentRevisions';
 import { hasAdminPermission } from '@/features/cms/adminPermissions';
 import { publishStateChanged } from '@/features/cms/publicationState';
 import type { PortfolioProject } from '@/features/cms/types';
@@ -50,6 +51,17 @@ export async function POST(request: Request) {
   const project = await createPortfolioProject(canPublish ? payload ?? {} : { ...payload, status: 'draft' });
 
   try {
+    if ((request.headers.get('x-cms-save-mode') ?? 'manual').trim().toLowerCase() !== 'autosave') {
+      await captureContentRevision({
+        entityType: 'portfolio_project',
+        entityId: project.id,
+        label: 'Created project',
+        payload: project,
+        userId: session.user.id,
+        userDisplayName: session.user.displayName ?? null
+      });
+    }
+
     await logAdminAuditEvent(request, {
       action: 'portfolio.create',
       entityType: 'portfolio_project',
