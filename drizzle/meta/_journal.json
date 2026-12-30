@@ -8,6 +8,13 @@
       "when": 1798261975419,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798600215532,
+      "tag": "0001_login_security_and_trash",
+      "breakpoints": true
     }
   ]
 }

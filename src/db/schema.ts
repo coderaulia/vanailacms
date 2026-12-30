@@ -209,6 +209,36 @@ export const adminUsersTable = pgTable(
   })
 );
 
+/** Two-step login. A separate table, so signing in keeps working before the migration that adds it has run. */
+export const adminTwoFactorTable = pgTable('admin_two_factor', {
+  userId: text('user_id').primaryKey(),
+  /** Encrypted. */
+  secret: text('secret').notNull(),
+  /** Empty while the setup has not been confirmed with a first code. */
+  enabledAt: timestamp('enabled_at', { withTimezone: true, mode: 'string' }),
+  /** Hashes of the unused recovery codes. */
+  recoveryCodes: jsonb('recovery_codes').$type<string[]>().notNull(),
+  /** The time step of the last accepted code, so that no code works twice. */
+  lastUsedStep: integer('last_used_step').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull()
+});
+
+export const adminPasswordResetsTable = pgTable(
+  'admin_password_resets',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** Hash of the token in the emailed link. */
+    tokenHash: text('token_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'string' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull()
+  },
+  (table) => ({
+    tokenHashUnique: uniqueIndex('admin_password_resets_token_hash_unique').on(table.tokenHash),
+    userIdIdx: index('admin_password_resets_user_id_idx').on(table.userId)
+  })
+);
+
 export const adminSessionsTable = pgTable(
   'admin_sessions',
   {
@@ -364,5 +394,23 @@ export const page404LogTable = pgTable(
   (table) => ({
     pathIdx: index('page_404_log_path_idx').on(table.path),
     createdAtIdx: index('page_404_log_created_at_idx').on(table.createdAt)
+  })
+);
+
+/** Deleted posts and projects, out of the way of every query that reads content. */
+export const contentTrashTable = pgTable(
+  'content_trash',
+  {
+    id: text('id').primaryKey(),
+    entityType: text('entity_type').$type<'blog_post' | 'portfolio_project'>().notNull(),
+    entityId: text('entity_id').notNull(),
+    title: text('title').notNull(),
+    payload: jsonb('payload').$type<BlogPost | PortfolioProject>().notNull(),
+    deletedBy: text('deleted_by').notNull(),
+    deletedAt: timestamp('deleted_at', { withTimezone: true, mode: 'string' }).notNull()
+  },
+  (table) => ({
+    entityUnique: uniqueIndex('content_trash_entity_unique').on(table.entityType, table.entityId),
+    deletedAtIdx: index('content_trash_deleted_at_idx').on(table.deletedAt)
   })
 );

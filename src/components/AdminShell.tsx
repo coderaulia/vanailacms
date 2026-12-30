@@ -112,6 +112,8 @@ export function AdminShell({ title, description, actions, children }: AdminShell
       media: 'Media Library',
       team: 'Team',
       sessions: 'Sessions',
+      security: 'Login Security',
+      trash: 'Trash',
       analytics: 'Analytics',
       audit: 'Audit Log',
       manual: 'Manual',

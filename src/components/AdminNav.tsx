@@ -26,7 +26,9 @@ import {
   MessageSquare,
   Settings,
   ShieldCheck,
+  ShieldHalf,
   Tags,
+  Trash2,
   Users,
   X
 } from 'lucide-react';
@@ -57,8 +59,10 @@ const siteManagementLinks: NavItem[] = [
   { href: '/admin/contact-submissions', label: 'Contact Leads', icon: Inbox, permission: 'content:read' },
   { href: '/admin/categories', label: 'Categories', icon: Tags, permission: 'taxonomy:edit' },
   { href: '/admin/media', label: 'Media Library', icon: ImageIcon, permission: 'media:edit' },
+  { href: '/admin/trash', label: 'Trash', icon: Trash2, permission: 'content:delete' },
   { href: '/admin/team', label: 'Team', icon: Users, permission: 'team:manage' },
   { href: '/admin/sessions', label: 'Sessions', icon: KeyRound, permission: 'team:manage' },
+  { href: '/admin/security', label: 'Login Security', icon: ShieldHalf },
   { href: '/admin/analytics', label: 'Analytics', icon: BarChart3, permission: 'analytics:view' },
   { href: '/admin/audit', label: 'Audit Log', icon: ShieldCheck, permission: 'audit:view' },
   { href: '/admin/onboarding', label: 'Setup Guide', icon: Rocket, permission: 'settings:edit' },
