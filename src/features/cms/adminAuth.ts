@@ -15,6 +15,7 @@ import {
 import { ADMIN_LOGIN_LOCK_THRESHOLD, ADMIN_LOGIN_LOCK_WINDOW_MS } from '@/services/securityConstants';
 
 import type { AdminSessionUser } from './adminTypes';
+import { isTwoFactorEnabled, verifyTwoFactorCode } from './twoFactor';
 import { hasAdminPermission, normalizeAdminRole, permissionsForRole } from './adminPermissions';
 import { nowIso } from './storeShared';
 import type { AdminPermission, AdminRole } from './types';
@@ -86,7 +87,7 @@ function extractErrorCode(error: unknown): string | undefined {
   return undefined;
 }
 
-function isMissingAdminSchemaError(error: unknown) {
+export function isMissingAdminSchemaError(error: unknown) {
   const code = extractErrorCode(error);
   return code === '42P01' || code === '42703';
 }
@@ -362,7 +363,8 @@ async function getLoginLockStateFromDb(identifier: string): Promise<LoginLockSta
     };
   }
 
-  if (lockout.failedCount !== 0 || lockout.lockoutUntil) {
+  // Only a lockout that has run out resets the count. Otherwise failures must add up.
+  if (lockout.lockoutUntil) {
     await getDb()
       .update(adminLoginLockoutsTable)
       .set({ failedCount: 0, lockoutUntil: null, updatedAt: nowIso() })
@@ -378,35 +380,27 @@ async function registerFailedLoginFromDb(identifier: string): Promise<LoginLockS
     return state;
   }
 
+  // Counted in one statement, so attempts sent at the same moment are all counted.
   const rows = await getDb()
-    .select()
-    .from(adminLoginLockoutsTable)
-    .where(eq(adminLoginLockoutsTable.identifier, identifier))
-    .limit(1);
+    .insert(adminLoginLockoutsTable)
+    .values({ identifier, failedCount: 1, lockoutUntil: null, updatedAt: nowIso() })
+    .onConflictDoUpdate({
+      target: adminLoginLockoutsTable.identifier,
+      set: { failedCount: sql`${adminLoginLockoutsTable.failedCount} + 1`, updatedAt: nowIso() }
+    })
+    .returning({ failedCount: adminLoginLockoutsTable.failedCount });
 
-  const current = rows[0];
-  const nextFailedCount = (current?.failedCount ?? 0) + 1;
   const lockoutUntilIso =
-    nextFailedCount >= ADMIN_LOGIN_LOCK_THRESHOLD
+    (rows[0]?.failedCount ?? 0) >= ADMIN_LOGIN_LOCK_THRESHOLD
       ? new Date(Date.now() + ADMIN_LOGIN_LOCK_WINDOW_MS).toISOString()
       : null;
 
-  await getDb()
-    .insert(adminLoginLockoutsTable)
-    .values({
-      identifier,
-      failedCount: nextFailedCount,
-      lockoutUntil: lockoutUntilIso,
-      updatedAt: nowIso()
-    })
-    .onConflictDoUpdate({
-      target: adminLoginLockoutsTable.identifier,
-      set: {
-        failedCount: nextFailedCount,
-        lockoutUntil: lockoutUntilIso,
-        updatedAt: nowIso()
-      }
-    });
+  if (lockoutUntilIso) {
+    await getDb()
+      .update(adminLoginLockoutsTable)
+      .set({ lockoutUntil: lockoutUntilIso })
+      .where(eq(adminLoginLockoutsTable.identifier, identifier));
+  }
 
   if (!lockoutUntilIso) {
     return { locked: false, retryAfter: 0 };
@@ -427,7 +421,7 @@ function getLoginLockStateFromMemory(identifier: string): LoginLockState {
   }
 
   if (!entry.lockoutUntil || entry.lockoutUntil <= now) {
-    if (entry.failedCount > 0 || entry.lockoutUntil) {
+    if (entry.lockoutUntil) {
       getLoginLockStore().set(identifier, { failedCount: 0, lockoutUntil: null });
     }
     return { locked: false, retryAfter: 0 };
@@ -440,11 +434,11 @@ function getLoginLockStateFromMemory(identifier: string): LoginLockState {
 }
 
 function registerFailedLoginFromMemory(identifier: string): LoginLockState {
-  const current = getLoginLockStore().get(identifier) ?? { failedCount: 0, lockoutUntil: null };
   const state = getLoginLockStateFromMemory(identifier);
   if (state.locked) {
     return state;
   }
+  const current = getLoginLockStore().get(identifier) ?? { failedCount: 0, lockoutUntil: null };
 
   const nextFailedCount = current.failedCount + 1;
   const lockoutUntil =
@@ -679,7 +673,58 @@ export async function assertAdminPermission(
   return { session };
 }
 
-export async function loginAdminUser(email: string, password: string): Promise<AdminLoginResult | null> {
+/** The password was right, but the account also needs a code. */
+export class TwoFactorRequiredError extends Error {
+  constructor(readonly codeRejected: boolean) {
+    super('Two-step login code required.');
+    this.name = 'TwoFactorRequiredError';
+  }
+}
+
+async function assertSecondStep(userId: string, code: string) {
+  let enabled = false;
+  try {
+    enabled = await isTwoFactorEnabled(userId);
+  } catch (error) {
+    // No table yet means nobody has turned it on.
+    if (extractErrorCode(error) !== '42P01') throw error;
+  }
+  if (!enabled) return;
+
+  if (!code) throw new TwoFactorRequiredError(false);
+  if (!(await verifyTwoFactorCode(userId, code))) throw new TwoFactorRequiredError(true);
+}
+
+/** Outside production, the account from the environment still works before the tables exist. */
+function loginFallbackAdmin(email: string, password: string): AdminLoginResult | null {
+  if (process.env.NODE_ENV === 'production') {
+    return null;
+  }
+
+  const fallbackUser = getFallbackAdminUser();
+  const fallbackPassword = getFallbackAdminPassword();
+  if (!fallbackUser || !fallbackPassword) {
+    return null;
+  }
+
+  const emailMatch = email === fallbackUser.email;
+  const passwordInputHash = createHash('sha256').update(password).digest();
+  const passwordExpectedHash = createHash('sha256').update(fallbackPassword).digest();
+  const passwordMatch = timingSafeEqual(passwordInputHash, passwordExpectedHash);
+  if (!emailMatch || !passwordMatch) {
+    return null;
+  }
+
+  const session = createFallbackSession(fallbackUser);
+  return {
+    user: fallbackUser,
+    sessionToken: session.rawToken,
+    expiresAt: session.expiresAt
+  };
+}
+
+/** Throws TwoFactorRequiredError when a code is needed and is missing or wrong. */
+export async function loginAdminUser(email: string, password: string, code = ''): Promise<AdminLoginResult | null> {
   if (!env.databaseUrl) {
     return null;
   }
@@ -690,19 +735,26 @@ export async function loginAdminUser(email: string, password: string): Promise<A
     return null;
   }
 
+  let user: AdminUserRow;
   try {
     await ensureAdminBootstrap();
 
-    const user = await findAdminUserByEmail(normalizedEmail);
-    if (!user) {
+    const found = await findAdminUserByEmail(normalizedEmail);
+    if (!found || !(await verifyPassword(normalizedPassword, found.passwordHash))) {
       return null;
     }
-
-    const valid = await verifyPassword(normalizedPassword, user.passwordHash);
-    if (!valid) {
-      return null;
+    user = found;
+  } catch (error) {
+    if (!isMissingAdminSchemaError(error)) {
+      throw error;
     }
+    return loginFallbackAdmin(normalizedEmail, normalizedPassword);
+  }
 
+  // Outside the try blocks: a failure here must never lead to the fallback account.
+  await assertSecondStep(user.id, normalize(code));
+
+  try {
     const session = await createSession(user.id);
     const loginAt = nowIso();
     await getDb()
@@ -719,31 +771,7 @@ export async function loginAdminUser(email: string, password: string): Promise<A
     if (!isMissingAdminSchemaError(error)) {
       throw error;
     }
-
-    if (process.env.NODE_ENV === 'production') {
-      return null;
-    }
-
-    const fallbackUser = getFallbackAdminUser();
-    const fallbackPassword = getFallbackAdminPassword();
-    if (!fallbackUser || !fallbackPassword) {
-      return null;
-    }
-
-    const emailMatch = normalizedEmail === fallbackUser.email;
-    const passwordInputHash = createHash('sha256').update(normalizedPassword).digest();
-    const passwordExpectedHash = createHash('sha256').update(fallbackPassword).digest();
-    const passwordMatch = timingSafeEqual(passwordInputHash, passwordExpectedHash);
-    if (!emailMatch || !passwordMatch) {
-      return null;
-    }
-
-    const session = createFallbackSession(fallbackUser);
-    return {
-      user: fallbackUser,
-      sessionToken: session.rawToken,
-      expiresAt: session.expiresAt
-    };
+    return loginFallbackAdmin(normalizedEmail, normalizedPassword);
   }
 }
 

@@ -33,6 +33,12 @@ export const env = {
   get adminName() {
     return clean(process.env.CMS_ADMIN_NAME) || 'Administrator';
   },
+  get resendApiKey() {
+    return clean(process.env.RESEND_API_KEY);
+  },
+  get emailFrom() {
+    return clean(process.env.EMAIL_FROM);
+  },
   get orgName() {
     return clean(process.env.CMS_ORG_NAME) || 'Acme Marketing';
   },

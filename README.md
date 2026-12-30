@@ -60,7 +60,19 @@ Open:
 - Public site: `http://localhost:3000`
 - Admin login: `http://localhost:3000/admin/login`
 
-File mode works when `DATABASE_URL` is not set. Use it for local exploration only; production should use database mode.
+File mode works when `DATABASE_URL` is not set: the public site runs from a local file. The admin needs a database, because the accounts are stored there. Without one, the sign-in page says so. Use file mode to look around only; production should use database mode.
+
+## Signing In
+
+- **Forgot password:** the sign-in page emails a link that works once, for 30 minutes. Set `RESEND_API_KEY` and `EMAIL_FROM` (a sender on a domain verified in [Resend](https://resend.com)). The link uses `NEXT_PUBLIC_SITE_URL`, so set that to the real address of the site.
+- **Without email:** run this where `DATABASE_URL` and `PASSWORD_PEPPER` match the site. It prints a new password once and signs the account out everywhere.
+
+  ```bash
+  npm run admin:reset-password -- someone@site.com
+  ```
+
+  Add `--disable-2fa` if the person also lost their authenticator app and recovery codes.
+- **Two-step login:** accounts that have it on are asked for a code after the password. A password reset does not turn it off.
 
 ## New Client
 
@@ -89,7 +101,7 @@ npm run db:migrate
 npm run db:seed:file
 ```
 
-The contact form, team accounts and analytics need the database.
+The admin, the contact form, team accounts and analytics need the database.
 
 To move uploaded files from the server to Supabase Storage, preview first:
 

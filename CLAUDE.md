@@ -45,7 +45,7 @@ Next.js 16 App Router, TypeScript strict, React 19, Drizzle ORM, next-intl, Vite
 - `DATABASE_URL` set → PostgreSQL via Drizzle (`dbStore.ts`)
 - `DATABASE_URL` not set → local JSON file `data/content.json` (`fileStore.ts`), first filled from `data/default-content.json`
 
-All reads and writes go through `contentStore.ts`. Contact messages, team accounts and analytics need the database.
+All reads and writes go through `contentStore.ts`. The admin, contact messages, team accounts and analytics need the database; without it the public site still works and the sign-in page says what is missing.
 
 ### Key directories
 
@@ -111,7 +111,9 @@ Admin styles are in `src/app/globals.css` and `src/app/admin/admin.css`. Below 9
 - Cookie-based sessions (`cms_admin_session`, httpOnly, 7-day TTL)
 - scrypt password hashing (100k iterations)
 - Roles: `super_admin | admin | editor | analyst` with action-gated permissions (`content:edit`, `settings:manage`, `team:manage`)
-- Login lockout after 5 failures (15-min window)
+- Login lockout after 5 failures (15-min window). Only a successful sign-in, a password reset or the end of a lockout resets the count
+- Two-step login: after a correct password, `loginAdminUser` throws `TwoFactorRequiredError` until a code from `features/cms/twoFactor.ts` passes; wrong codes count towards the lockout
+- Forgot password: `features/cms/passwordReset.ts`, emailed through Resend (`services/email.ts`, `RESEND_API_KEY` + `EMAIL_FROM`). Without email: `npm run admin:reset-password -- someone@site.com`
 - CSRF: token in cookie, must be sent as header on POST/PUT/DELETE
 - First-run bootstrap: if `admin_users` table empty, creates admin from `CMS_ADMIN_EMAIL` + `CMS_ADMIN_PASSWORD` env vars
 

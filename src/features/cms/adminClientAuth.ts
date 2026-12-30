@@ -85,7 +85,12 @@ export async function getAdminSession(force = false): Promise<AdminSessionUser |
   return sessionRequest;
 }
 
-export async function loginAdmin(input: AdminLoginPayload): Promise<{ user: AdminSessionUser | null; error: string | null }> {
+export async function loginAdmin(input: AdminLoginPayload): Promise<{
+  user: AdminSessionUser | null;
+  error: string | null;
+  twoFactorRequired: boolean;
+  status: number;
+}> {
   const response = await csrfFetch('/api/admin/auth', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -93,16 +98,51 @@ export async function loginAdmin(input: AdminLoginPayload): Promise<{ user: Admi
   });
 
   if (!response.ok) {
-    const payload = (await response.json().catch(() => null)) as AdminErrorResponse | null;
+    const payload = (await response.json().catch(() => null)) as
+      | (Partial<AdminErrorResponse> & { twoFactorRequired?: boolean })
+      | null;
     cachedSessionUser = null;
     writeStorage(null);
-    return { user: null, error: payload?.error || 'Unable to sign in.' };
+    const twoFactorRequired = payload?.twoFactorRequired === true;
+    return {
+      user: null,
+      error: payload?.error || (twoFactorRequired ? null : 'Unable to sign in.'),
+      twoFactorRequired,
+      status: response.status
+    };
   }
 
   const payload = (await response.json()) as AdminAuthResponse;
   cachedSessionUser = payload.user;
   writeStorage(payload.user);
-  return { user: payload.user, error: null };
+  return { user: payload.user, error: null, twoFactorRequired: false, status: response.status };
+}
+
+async function postPasswordForm(url: string, body: Record<string, string>) {
+  try {
+    const response = await csrfFetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const payload = (await response.json().catch(() => null)) as { error?: string; message?: string } | null;
+    return response.ok
+      ? { ok: true, message: payload?.message || '' }
+      : { ok: false, message: payload?.error || 'Something went wrong. Please try again.' };
+  } catch {
+    return { ok: false, message: 'Could not reach the server. Please try again.' };
+  }
+}
+
+export function requestPasswordReset(email: string) {
+  return postPasswordForm('/api/admin/auth/forgot', { email });
+}
+
+export async function resetAdminPassword(token: string, password: string) {
+  const result = await postPasswordForm('/api/admin/auth/reset', { token, password });
+  // The reset ended every session, so forget the one remembered in this tab.
+  if (result.ok) primeAdminSession(null);
+  return result;
 }
 
 export async function logoutAdmin() {
